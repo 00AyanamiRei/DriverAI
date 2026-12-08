@@ -58,7 +58,7 @@ coverage*.info
 *.inf.bak
 
 # Local AI models
-[Mm]odels/
+# [Mm]odels/
 *.gguf
 *.safetensors
 *.bin.part
