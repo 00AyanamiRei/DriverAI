@@ -3,11 +3,14 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using DriverAI.ViewModels;
 using DriverAI.Views;
-
+using Microsoft.Extensions.DependencyInjection;
+using Serilog;
 namespace DriverAI;
 
 public partial class App : Application
 {
+    public IServiceProvider? Services { get; private set; }
+
     public override void Initialize()
     {
         AvaloniaXamlLoader.Load(this);
@@ -15,14 +18,57 @@ public partial class App : Application
 
     public override void OnFrameworkInitializationCompleted()
     {
+        ConfigureLogging();
+
+        var services = new ServiceCollection();
+        ConfigureServices(services);
+        Services = services.BuildServiceProvider();
+
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             desktop.MainWindow = new MainWindow
             {
-                DataContext = new MainViewModel(),
+                DataContext = Services.GetRequiredService<MainViewModel>()
+            };
+
+            desktop.Exit += (_, _) =>
+            {
+                Log.Information("DriverAI.App shutting down.");
+                Log.CloseAndFlush();
             };
         }
 
         base.OnFrameworkInitializationCompleted();
+    }
+
+    private static void ConfigureLogging()
+    {
+        var logDirectory = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "DriverAI",
+            "logs");
+
+        Directory.CreateDirectory(logDirectory);
+
+        Log.Logger = new LoggerConfiguration()
+            .MinimumLevel.Information()
+            .WriteTo.File(
+                path: Path.Combine(logDirectory, "app-.log"),
+                rollingInterval: RollingInterval.Day,
+                retainedFileCountLimit: 14,
+                outputTemplate: "{Timestamp:yyyy-MM-dd HH:mm:ss.fff} [{Level:u3}] {Message:lj}{NewLine}{Exception}")
+            .CreateLogger();
+
+        Log.Information("DriverAI.App started.");
+    }
+
+    private static void ConfigureServices(IServiceCollection services)
+    {
+        services.AddLogging(builder => builder.AddSerilog(dispose: true));
+
+        // ViewModels
+        services.AddTransient<MainViewModel>();
+
+        // Тут пізніше реєструватимемо IDriverScanner, проксі тощо
     }
 }
