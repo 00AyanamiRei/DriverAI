@@ -120,4 +120,64 @@
   <data name="AppTitle" xml:space="preserve">
     <value>DriverAI — Менеджер драйверів</value>
   </data>
+  <data name="FilterAllCategories" xml:space="preserve">
+    <value>Усі категорії</value>
+  </data>
+  <data name="FilterAnyAge" xml:space="preserve">
+    <value>Будь-який вік</value>
+  </data>
+  <data name="FilterDisconnectedOnly" xml:space="preserve">
+    <value>Відключені</value>
+  </data>
+  <data name="FilterErrorsOnly" xml:space="preserve">
+    <value>Лише з помилками</value>
+  </data>
+  <data name="FilterOlderThanYears" xml:space="preserve">
+    <value>Старші за {0} р.</value>
+  </data>
+  <data name="FilterUnsignedOnly" xml:space="preserve">
+    <value>Без підпису</value>
+  </data>
+  <data name="LabelCategory" xml:space="preserve">
+    <value>Категорія: </value>
+  </data>
+  <data name="LabelDate" xml:space="preserve">
+    <value>Дата: </value>
+  </data>
+  <data name="LabelErrorCode" xml:space="preserve">
+    <value>Код помилки: </value>
+  </data>
+  <data name="LabelInf" xml:space="preserve">
+    <value>INF: </value>
+  </data>
+  <data name="LabelManufacturer" xml:space="preserve">
+    <value>Виробник: </value>
+  </data>
+  <data name="LabelSigned" xml:space="preserve">
+    <value>Підпис: </value>
+  </data>
+  <data name="LabelVersion" xml:space="preserve">
+    <value>Version: </value>
+  </data>
+  <data name="ScanButton" xml:space="preserve">
+    <value>Сканувати драйвери</value>
+  </data>
+  <data name="SearchWatermark" xml:space="preserve">
+    <value>Пошук за назвою, виробником, INF або Hardware ID...</value>
+  </data>
+  <data name="StatusCancelled" xml:space="preserve">
+    <value>Сканування скасовано.</value>
+  </data>
+  <data name="StatusError" xml:space="preserve">
+    <value>Помилка: </value>
+  </data>
+  <data name="StatusFound" xml:space="preserve">
+    <value>Знайдено драйверів: {0}</value>
+  </data>
+  <data name="StatusReady" xml:space="preserve">
+    <value>Готово</value>
+  </data>
+  <data name="StatusScanning" xml:space="preserve">
+    <value>Сканування драйверів системи...</value>
+  </data>
 </root>

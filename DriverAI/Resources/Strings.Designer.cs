@@ -68,5 +68,185 @@ namespace DriverAI.Resources {
                 return ResourceManager.GetString("AppTitle", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to All categories.
+        /// </summary>
+        public static string FilterAllCategories {
+            get {
+                return ResourceManager.GetString("FilterAllCategories", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Any age.
+        /// </summary>
+        public static string FilterAnyAge {
+            get {
+                return ResourceManager.GetString("FilterAnyAge", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Disconnected.
+        /// </summary>
+        public static string FilterDisconnectedOnly {
+            get {
+                return ResourceManager.GetString("FilterDisconnectedOnly", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Errors only.
+        /// </summary>
+        public static string FilterErrorsOnly {
+            get {
+                return ResourceManager.GetString("FilterErrorsOnly", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Older than {0} yr.
+        /// </summary>
+        public static string FilterOlderThanYears {
+            get {
+                return ResourceManager.GetString("FilterOlderThanYears", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unsigned only.
+        /// </summary>
+        public static string FilterUnsignedOnly {
+            get {
+                return ResourceManager.GetString("FilterUnsignedOnly", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Category: .
+        /// </summary>
+        public static string LabelCategory {
+            get {
+                return ResourceManager.GetString("LabelCategory", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Date: .
+        /// </summary>
+        public static string LabelDate {
+            get {
+                return ResourceManager.GetString("LabelDate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Error Code:.
+        /// </summary>
+        public static string LabelErrorCode {
+            get {
+                return ResourceManager.GetString("LabelErrorCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to INF: .
+        /// </summary>
+        public static string LabelInf {
+            get {
+                return ResourceManager.GetString("LabelInf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Manufacturer: .
+        /// </summary>
+        public static string LabelManufacturer {
+            get {
+                return ResourceManager.GetString("LabelManufacturer", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Error Code:.
+        /// </summary>
+        public static string LabelSigned {
+            get {
+                return ResourceManager.GetString("LabelSigned", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Version: .
+        /// </summary>
+        public static string LabelVersion {
+            get {
+                return ResourceManager.GetString("LabelVersion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Scan Drivers.
+        /// </summary>
+        public static string ScanButton {
+            get {
+                return ResourceManager.GetString("ScanButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Search by name, manufacturer, INF, or Hardware ID....
+        /// </summary>
+        public static string SearchWatermark {
+            get {
+                return ResourceManager.GetString("SearchWatermark", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Scan cancelled..
+        /// </summary>
+        public static string StatusCancelled {
+            get {
+                return ResourceManager.GetString("StatusCancelled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Error: .
+        /// </summary>
+        public static string StatusError {
+            get {
+                return ResourceManager.GetString("StatusError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Found {0} drivers..
+        /// </summary>
+        public static string StatusFound {
+            get {
+                return ResourceManager.GetString("StatusFound", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ready.
+        /// </summary>
+        public static string StatusReady {
+            get {
+                return ResourceManager.GetString("StatusReady", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Scanning system drivers....
+        /// </summary>
+        public static string StatusScanning {
+            get {
+                return ResourceManager.GetString("StatusScanning", resourceCulture);
+            }
+        }
     }
 }

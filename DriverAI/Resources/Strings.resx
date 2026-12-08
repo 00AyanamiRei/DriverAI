@@ -120,4 +120,64 @@
   <data name="AppTitle" xml:space="preserve">
     <value>DriverAI — Driver Manager</value>
   </data>
+  <data name="FilterAllCategories" xml:space="preserve">
+    <value>All categories</value>
+  </data>
+  <data name="FilterAnyAge" xml:space="preserve">
+    <value>Any age</value>
+  </data>
+  <data name="FilterDisconnectedOnly" xml:space="preserve">
+    <value>Disconnected</value>
+  </data>
+  <data name="FilterErrorsOnly" xml:space="preserve">
+    <value>Errors only</value>
+  </data>
+  <data name="FilterOlderThanYears" xml:space="preserve">
+    <value>Older than {0} yr</value>
+  </data>
+  <data name="FilterUnsignedOnly" xml:space="preserve">
+    <value>Unsigned only</value>
+  </data>
+  <data name="LabelCategory" xml:space="preserve">
+    <value>Category: </value>
+  </data>
+  <data name="LabelDate" xml:space="preserve">
+    <value>Date: </value>
+  </data>
+  <data name="LabelErrorCode" xml:space="preserve">
+    <value>Error Code:</value>
+  </data>
+  <data name="LabelInf" xml:space="preserve">
+    <value>INF: </value>
+  </data>
+  <data name="LabelManufacturer" xml:space="preserve">
+    <value>Manufacturer: </value>
+  </data>
+  <data name="LabelSigned" xml:space="preserve">
+    <value>Error Code:</value>
+  </data>
+  <data name="LabelVersion" xml:space="preserve">
+    <value>Version: </value>
+  </data>
+  <data name="ScanButton" xml:space="preserve">
+    <value>Scan Drivers</value>
+  </data>
+  <data name="SearchWatermark" xml:space="preserve">
+    <value>Search by name, manufacturer, INF, or Hardware ID...</value>
+  </data>
+  <data name="StatusCancelled" xml:space="preserve">
+    <value>Scan cancelled.</value>
+  </data>
+  <data name="StatusError" xml:space="preserve">
+    <value>Error: </value>
+  </data>
+  <data name="StatusFound" xml:space="preserve">
+    <value>Found {0} drivers.</value>
+  </data>
+  <data name="StatusReady" xml:space="preserve">
+    <value>Ready</value>
+  </data>
+  <data name="StatusScanning" xml:space="preserve">
+    <value>Scanning system drivers...</value>
+  </data>
 </root>

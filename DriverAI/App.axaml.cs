@@ -5,6 +5,10 @@ using DriverAI.ViewModels;
 using DriverAI.Views;
 using Microsoft.Extensions.DependencyInjection;
 using Serilog;
+
+using DriverAI.Core.Interfaces;
+using DriverAI.Core.Services;
+
 namespace DriverAI;
 
 public partial class App : Application
@@ -70,5 +74,11 @@ public partial class App : Application
         services.AddTransient<MainViewModel>();
 
         // Тут пізніше реєструватимемо IDriverScanner, проксі тощо
+
+        // Core services
+        services.AddSingleton<IDriverScanner, WmiDriverScanner>();
+
+        // ViewModels
+        services.AddTransient<MainViewModel>();
     }
 }
