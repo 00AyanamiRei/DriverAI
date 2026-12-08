@@ -9,6 +9,7 @@ using Xunit;
 
 namespace DriverAI.Tests;
 
+[Trait("Category", "Integration")]
 public sealed class IpcIntegrationTests
 {
     [Fact]
