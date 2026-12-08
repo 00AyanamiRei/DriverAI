@@ -18,4 +18,9 @@ public interface IBackupService
         CancellationToken ct = default);
 
     Task DeleteBackupAsync(string backupId, CancellationToken ct = default);
+
+    Task<IReadOnlyList<DriverBackupInfo>> BackupAllThirdPartyAsync(
+    IEnumerable<DriverInfo> drivers,
+    IProgress<OperationProgress>? progress = null,
+    CancellationToken ct = default);
 }

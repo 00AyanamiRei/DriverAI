@@ -14,8 +14,9 @@ public sealed class MainViewModelTests
     {
         var scanner = new FakeDriverScanner(drivers);
         var ipcClient = new ElevatedIpcClient("DriverAI.Elevated.exe");
-        var backups = new BackupsViewModel(new BackupService(ipcClient));
-        return new MainViewModel(scanner, ipcClient, backups, NullLogger<MainViewModel>.Instance);
+        var backupService = new BackupService(ipcClient);
+        var backups = new BackupsViewModel(backupService);
+        return new MainViewModel(scanner, ipcClient, backups, NullLogger<MainViewModel>.Instance, backupService);
     }
 
     private static List<DriverInfo> CreateSampleDrivers() =>

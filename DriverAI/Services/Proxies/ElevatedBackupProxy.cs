@@ -31,4 +31,9 @@ public sealed class ElevatedBackupProxy : IBackupService
 
     public Task DeleteBackupAsync(string backupId, CancellationToken ct = default)
         => _inner.DeleteBackupAsync(backupId, ct);
+    public Task<IReadOnlyList<DriverBackupInfo>> BackupAllThirdPartyAsync(
+            IEnumerable<DriverInfo> drivers,
+            IProgress<OperationProgress>? progress = null,
+            CancellationToken ct = default)
+            => _inner.BackupAllThirdPartyAsync(drivers, progress, ct);
 }

@@ -11,6 +11,7 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using OperationProgress = DriverAI.Core.Ipc.OperationProgress;
 
 namespace DriverAI.ViewModels;
 
@@ -19,6 +20,7 @@ public sealed record AgeFilterOption(int? Years, string Label);
 
 public partial class MainViewModel : ViewModelBase
 {
+    private readonly IBackupService _backupService;
     private readonly IDriverScanner _scanner;
     private readonly ElevatedIpcClient _ipcClient;
     private readonly ILogger<MainViewModel> _logger;
@@ -57,12 +59,13 @@ public partial class MainViewModel : ViewModelBase
     public IReadOnlyList<AgeFilterOption> AgeOptions { get; }
     public BackupsViewModel Backups { get; }
 
-    public MainViewModel(IDriverScanner scanner, ElevatedIpcClient ipcClient, BackupsViewModel backups, ILogger<MainViewModel> logger)
+    public MainViewModel(IDriverScanner scanner, ElevatedIpcClient ipcClient, BackupsViewModel backups, ILogger<MainViewModel> logger, IBackupService backupService)
     {
         _scanner = scanner;
         _ipcClient = ipcClient;
         Backups = backups;
         _logger = logger;
+        _backupService = backupService;
 
         CategoryOptions =
         [
@@ -183,6 +186,7 @@ public partial class MainViewModel : ViewModelBase
     {
         OnPropertyChanged(nameof(RemoveDisabledReason));
         RemoveSelectedDriverCommand.NotifyCanExecuteChanged();
+        BackupSelectedDriverCommand.NotifyCanExecuteChanged();
     }
 
     [RelayCommand(CanExecute = nameof(CanRemoveSelectedDriver))]
@@ -217,6 +221,55 @@ public partial class MainViewModel : ViewModelBase
         {
             StatusText = string.Format(Strings.StatusError, ex.Message);
             _logger.LogError(ex, "Failed to remove driver {InfName}.", infName);
+        }
+    }
+
+    private bool CanBackupSelectedDriver() =>
+        !IsScanning && SelectedDriver is not null && !string.IsNullOrWhiteSpace(SelectedDriver.InfName);
+
+    [RelayCommand(CanExecute = nameof(CanBackupSelectedDriver))]
+    private async Task BackupSelectedDriverAsync(CancellationToken ct)
+    {
+        if (SelectedDriver?.InfName is not { Length: > 0 } infName)
+            return;
+
+        try
+        {
+            StatusText = string.Format(Strings.StatusBackingUp, infName);
+            if (!_ipcClient.IsConnected)
+                await _ipcClient.ConnectAsync(ct);
+
+            await _backupService.CreateBackupAsync(SelectedDriver, ct: ct);
+            await Backups.LoadBackupsAsync();
+            StatusText = string.Format(Strings.StatusBackupCreated, infName);
+        }
+        catch (Exception ex)
+        {
+            StatusText = string.Format(Strings.StatusError, ex.Message);
+            _logger.LogError(ex, "Failed to backup driver {InfName}.", infName);
+        }
+    }
+
+    [RelayCommand]
+    private async Task BackupAllThirdPartyAsync(CancellationToken ct)
+    {
+        if (_allDrivers.Count == 0)
+            return;
+
+        try
+        {
+            if (!_ipcClient.IsConnected)
+                await _ipcClient.ConnectAsync(ct);
+
+            var progress = new Progress<OperationProgress>(p => StatusText = p.Message ?? StatusText);
+            var created = await _backupService.BackupAllThirdPartyAsync(_allDrivers, progress, ct);
+            await Backups.LoadBackupsAsync();
+            StatusText = string.Format(Strings.StatusBackupAllDone, created.Count);
+        }
+        catch (Exception ex)
+        {
+            StatusText = string.Format(Strings.StatusError, ex.Message);
+            _logger.LogError(ex, "Failed to backup all third-party drivers.");
         }
     }
 }

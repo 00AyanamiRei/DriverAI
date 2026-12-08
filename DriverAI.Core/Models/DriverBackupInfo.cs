@@ -10,6 +10,7 @@ public sealed record DriverBackupInfo(
     string DriverVersion,
     string Manufacturer,
     DateTime CreatedAtUtc,
+    IReadOnlyList<string>? HardwareIds = null,
     Dictionary<string, string>? FileHashes = null);
 
 [JsonSerializable(typeof(DriverBackupInfo))]

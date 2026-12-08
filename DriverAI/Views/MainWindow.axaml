@@ -12,11 +12,14 @@
 		<TabItem Header="{x:Static res:Strings.TabDrivers}">
 			<Grid RowDefinitions="Auto,Auto,*,Auto" Margin="8" RowSpacing="10">
 				<!-- Верхня панель -->
-				<Grid Grid.Row="0" ColumnDefinitions="Auto,*" ColumnSpacing="10">
+				<Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
 					<Button Grid.Column="0"
 							Content="{x:Static res:Strings.ScanButton}"
 							Command="{Binding ScanCommand}"
 							IsEnabled="{Binding !IsScanning}" />
+					<Button Grid.Column="2" 
+							Content="{x:Static res:Strings.ButtonBackupAll}" 
+							Command="{Binding BackupAllThirdPartyCommand}" />
 					<TextBox Grid.Column="1"
 							 PlaceholderText="{x:Static res:Strings.SearchWatermark}"
 							 Text="{Binding SearchText}" />
@@ -100,7 +103,10 @@
 								<Run Text="{x:Static res:Strings.LabelErrorCode}" />
 								<Run Text="{Binding SelectedDriver.ErrorCode}" />
 							</TextBlock>
-
+							
+							<Button Content="{x:Static res:Strings.ButtonBackup}"
+									Command="{Binding BackupSelectedDriverCommand}" 
+									Margin="0,12,0,0" />
 							<Button Content="{x:Static res:Strings.RemoveDriverButton}"
 									Command="{Binding RemoveSelectedDriverCommand}"
 									Margin="0,12,0,0" />

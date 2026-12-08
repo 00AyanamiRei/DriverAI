@@ -144,6 +144,12 @@
   <data name="BackupsLoading" xml:space="preserve">
     <value>Loading backups...</value>
   </data>
+  <data name="ButtonBackup" xml:space="preserve">
+    <value>Backup Driver</value>
+  </data>
+  <data name="ButtonBackupAll" xml:space="preserve">
+    <value>Backup All (3rd-party)</value>
+  </data>
   <data name="ButtonDelete" xml:space="preserve">
     <value>Delete</value>
   </data>
@@ -209,6 +215,15 @@
   </data>
   <data name="SearchWatermark" xml:space="preserve">
     <value>Search by name, manufacturer, INF, or Hardware ID...</value>
+  </data>
+  <data name="StatusBackingUp" xml:space="preserve">
+    <value>Creating backup for {0}...</value>
+  </data>
+  <data name="StatusBackupAllDone" xml:space="preserve">
+    <value>Backed up {0} driver(s).</value>
+  </data>
+  <data name="StatusBackupCreated" xml:space="preserve">
+    <value>Backup created: {0}</value>
   </data>
   <data name="StatusCancelled" xml:space="preserve">
     <value>Scan cancelled.</value>

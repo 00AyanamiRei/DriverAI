@@ -12,15 +12,20 @@ public sealed class BackupService : IBackupService
 {
     private const string ManifestFileName = "backup-manifest.json";
     private readonly ElevatedIpcClient _ipcClient;
+    private readonly PathSecurityValidator? _pathValidator;
     private readonly string _backupsRoot;
 
-    public BackupService(ElevatedIpcClient ipcClient, string? backupsRoot = null)
+    public BackupService(
+    ElevatedIpcClient ipcClient,
+    string? backupsRoot = null,
+    PathSecurityValidator? pathValidator = null)
     {
         _ipcClient = ipcClient;
-        _backupsRoot = backupsRoot ?? Path.Combine(
+        _pathValidator = pathValidator;
+        _backupsRoot = Path.GetFullPath(backupsRoot ?? Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
             "DriverAI",
-            "Backups");
+            "Backups"));
     }
 
     public async Task<DriverBackupInfo> CreateBackupAsync(
@@ -61,6 +66,7 @@ public sealed class BackupService : IBackupService
             DriverVersion: driver.DriverVersion ?? string.Empty,
             Manufacturer: driver.Manufacturer ?? string.Empty,
             CreatedAtUtc: DateTime.UtcNow,
+            HardwareIds: driver.HardwareIds,
             FileHashes: hashes);
 
         var manifestPath = Path.Combine(backupDir, ManifestFileName);
@@ -103,6 +109,7 @@ public sealed class BackupService : IBackupService
         IProgress<OperationProgress>? progress = null,
         CancellationToken ct = default)
     {
+        EnsurePathInsideBackupsRoot(backup.BackupPath);
         var infPath = Path.Combine(backup.BackupPath, backup.InfName);
         if (!File.Exists(infPath))
             throw new FileNotFoundException($"Backup INF file not found: {infPath}");
@@ -122,8 +129,51 @@ public sealed class BackupService : IBackupService
     public Task DeleteBackupAsync(string backupId, CancellationToken ct = default)
     {
         var backupDir = Path.Combine(_backupsRoot, backupId);
+        EnsurePathInsideBackupsRoot(backupDir);
         TryDeleteDirectory(backupDir);
         return Task.CompletedTask;
+    }
+
+    public async Task<IReadOnlyList<DriverBackupInfo>> BackupAllThirdPartyAsync(
+        IEnumerable<DriverInfo> drivers,
+        IProgress<OperationProgress>? progress = null,
+        CancellationToken ct = default)
+    {
+        var targets = drivers
+            .Where(d => !string.IsNullOrWhiteSpace(d.InfName) &&
+                        d.InfName.StartsWith("oem", StringComparison.OrdinalIgnoreCase))
+            .DistinctBy(d => d.InfName, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+        var created = new List<DriverBackupInfo>();
+        for (var i = 0; i < targets.Count; i++)
+        {
+            ct.ThrowIfCancellationRequested();
+            var driver = targets[i];
+            var percent = targets.Count == 0 ? 100 : (int)((i / (double)targets.Count) * 100);
+            progress?.Report(new OperationProgress(percent, $"Exporting {driver.InfName} ({i + 1}/{targets.Count})..."));
+
+            var backup = await CreateBackupAsync(driver, progress: null, ct);
+            created.Add(backup);
+        }
+
+        progress?.Report(new OperationProgress(100, $"Exported {created.Count} driver(s)."));
+        return created;
+    }
+
+    private void EnsurePathInsideBackupsRoot(string targetPath)
+    {
+        var fullTarget = Path.GetFullPath(targetPath);
+        if (!fullTarget.StartsWith(_backupsRoot + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase) &&
+            !fullTarget.Equals(_backupsRoot, StringComparison.OrdinalIgnoreCase))
+        {
+            throw new UnauthorizedAccessException($"Path '{targetPath}' is outside the allowed backups directory.");
+        }
+
+        if (_pathValidator is not null && !_pathValidator.IsPathSafe(fullTarget, _backupsRoot))
+        {
+            throw new UnauthorizedAccessException($"Path '{targetPath}' failed security validation.");
+        }
     }
 
     private static async Task<Dictionary<string, string>> ComputeDirectoryHashesAsync(

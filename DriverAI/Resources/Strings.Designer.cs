@@ -142,6 +142,24 @@ namespace DriverAI.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Backup Driver.
+        /// </summary>
+        public static string ButtonBackup {
+            get {
+                return ResourceManager.GetString("ButtonBackup", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Backup All (3rd-party).
+        /// </summary>
+        public static string ButtonBackupAll {
+            get {
+                return ResourceManager.GetString("ButtonBackupAll", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Delete.
         /// </summary>
         public static string ButtonDelete {
@@ -336,6 +354,33 @@ namespace DriverAI.Resources {
         public static string SearchWatermark {
             get {
                 return ResourceManager.GetString("SearchWatermark", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Creating backup for {0}....
+        /// </summary>
+        public static string StatusBackingUp {
+            get {
+                return ResourceManager.GetString("StatusBackingUp", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Backed up {0} driver(s)..
+        /// </summary>
+        public static string StatusBackupAllDone {
+            get {
+                return ResourceManager.GetString("StatusBackupAllDone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Backup created: {0}.
+        /// </summary>
+        public static string StatusBackupCreated {
+            get {
+                return ResourceManager.GetString("StatusBackupCreated", resourceCulture);
             }
         }
         

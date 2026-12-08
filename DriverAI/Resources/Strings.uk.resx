@@ -144,6 +144,12 @@
   <data name="BackupsLoading" xml:space="preserve">
     <value>Завантаження списку бекапів...</value>
   </data>
+  <data name="ButtonBackup" xml:space="preserve">
+    <value>Створити бекап</value>
+  </data>
+  <data name="ButtonBackupAll" xml:space="preserve">
+    <value>Бекап усіх сторонніх</value>
+  </data>
   <data name="ButtonDelete" xml:space="preserve">
     <value>Видалити</value>
   </data>
@@ -209,6 +215,15 @@
   </data>
   <data name="SearchWatermark" xml:space="preserve">
     <value>Пошук за назвою, виробником, INF або Hardware ID...</value>
+  </data>
+  <data name="StatusBackingUp" xml:space="preserve">
+    <value>Створення бекапу для {0}...</value>
+  </data>
+  <data name="StatusBackupAllDone" xml:space="preserve">
+    <value>Збережено бекапів: {0}.</value>
+  </data>
+  <data name="StatusBackupCreated" xml:space="preserve">
+    <value>Бекап створено: {0}</value>
   </data>
   <data name="StatusCancelled" xml:space="preserve">
     <value>Сканування скасовано.</value>
