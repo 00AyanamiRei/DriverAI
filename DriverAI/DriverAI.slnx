@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="../DriverAI.Cli/DriverAI.Cli.csproj" Id="b0953b00-453e-41c3-8548-1e58b155f99b" />
+  <Project Path="../DriverAI.Core/DriverAI.Core.csproj" Id="eef16a39-dfcd-4705-a9dc-8ace34f706c4" />
+  <Project Path="../DriverAI.Elevated/DriverAI.Elevated.csproj" Id="1da0bf25-c995-4c81-8188-12c639a69a3b" />
+  <Project Path="../DriverAI.Tests/DriverAI.Tests.csproj" Id="2f156be9-f996-46ea-92ff-49bc671ea0e9" />
+  <Project Path="DriverAI.App.csproj" />
+</Solution>

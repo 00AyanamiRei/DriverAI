@@ -1,0 +1,96 @@
+# =============================================================
+# DriverAI - .gitignore (.NET 10, Visual Studio, Avalonia)
+# =============================================================
+
+# --- Visual Studio / IDE ---
+.vs/
+.vscode/
+.idea/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.vsidx
+*.rsuser
+launchSettings.json.user
+
+# --- Build output ---
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Aa]rtifacts/
+[Pp]ublish/
+publish/
+*.nupkg
+*.snupkg
+
+# --- Tests and coverage ---
+[Tt]est[Rr]esult*/
+*.trx
+coverage/
+coverage*.xml
+coverage*.json
+coverage*.info
+*.coverage
+*.coveragexml
+.coverage/
+
+# --- Logs (Serilog) ---
+[Ll]ogs/
+*.log
+
+# --- Local databases (operation history, caches) ---
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# --- DriverAI runtime data (never commit) ---
+# Driver backups and downloaded packages
+[Bb]ackups/
+[Dd]ownloads/
+[Cc]ache/
+*.cab
+*.inf.bak
+
+# Local AI models
+[Mm]odels/
+*.gguf
+*.safetensors
+*.bin.part
+
+# --- Installer output (Inno Setup) ---
+[Oo]utput/
+Installer/Output/
+*.exe.config.bak
+
+# --- Secrets and signing material ---
+*.pfx
+*.p12
+*.snk
+*.key
+*.pem
+secrets.json
+appsettings.*.local.json
+.env
+.env.*
+
+# --- Developer tools ---
+.dotnet/
+.nuget/
+*.ncrunch*
+_ReSharper*/
+*.DotSettings.user
+.axoCover/
+BenchmarkDotNet.Artifacts/
+
+# --- OS junk ---
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store
