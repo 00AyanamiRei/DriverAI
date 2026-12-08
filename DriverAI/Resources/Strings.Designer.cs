@@ -70,6 +70,105 @@ namespace DriverAI.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Backup deleted..
+        /// </summary>
+        public static string BackupDeleted {
+            get {
+                return ResourceManager.GetString("BackupDeleted", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Delete failed: {0}.
+        /// </summary>
+        public static string BackupDeleteError {
+            get {
+                return ResourceManager.GetString("BackupDeleteError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Driver {0} restored successfully..
+        /// </summary>
+        public static string BackupRestored {
+            get {
+                return ResourceManager.GetString("BackupRestored", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Restore failed: {0}.
+        /// </summary>
+        public static string BackupRestoreError {
+            get {
+                return ResourceManager.GetString("BackupRestoreError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Restoring {0}....
+        /// </summary>
+        public static string BackupRestoring {
+            get {
+                return ResourceManager.GetString("BackupRestoring", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Backups found: {0}.
+        /// </summary>
+        public static string BackupsFoundCount {
+            get {
+                return ResourceManager.GetString("BackupsFoundCount", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Failed to load backups: {0}.
+        /// </summary>
+        public static string BackupsLoadError {
+            get {
+                return ResourceManager.GetString("BackupsLoadError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Loading backups....
+        /// </summary>
+        public static string BackupsLoading {
+            get {
+                return ResourceManager.GetString("BackupsLoading", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Delete.
+        /// </summary>
+        public static string ButtonDelete {
+            get {
+                return ResourceManager.GetString("ButtonDelete", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Refresh.
+        /// </summary>
+        public static string ButtonRefresh {
+            get {
+                return ResourceManager.GetString("ButtonRefresh", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Restore.
+        /// </summary>
+        public static string ButtonRestore {
+            get {
+                return ResourceManager.GetString("ButtonRestore", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to All categories.
         /// </summary>
         public static string FilterAllCategories {
@@ -309,6 +408,24 @@ namespace DriverAI.Resources {
         public static string StatusScanning {
             get {
                 return ResourceManager.GetString("StatusScanning", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Backups.
+        /// </summary>
+        public static string TabBackups {
+            get {
+                return ResourceManager.GetString("TabBackups", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Drivers.
+        /// </summary>
+        public static string TabDrivers {
+            get {
+                return ResourceManager.GetString("TabDrivers", resourceCulture);
             }
         }
     }

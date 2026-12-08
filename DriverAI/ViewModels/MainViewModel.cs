@@ -55,11 +55,13 @@ public partial class MainViewModel : ViewModelBase
 
     public IReadOnlyList<CategoryFilterOption> CategoryOptions { get; }
     public IReadOnlyList<AgeFilterOption> AgeOptions { get; }
+    public BackupsViewModel Backups { get; }
 
-    public MainViewModel(IDriverScanner scanner, ElevatedIpcClient ipcClient, ILogger<MainViewModel> logger)
+    public MainViewModel(IDriverScanner scanner, ElevatedIpcClient ipcClient, BackupsViewModel backups, ILogger<MainViewModel> logger)
     {
         _scanner = scanner;
         _ipcClient = ipcClient;
+        Backups = backups;
         _logger = logger;
 
         CategoryOptions =

@@ -3,6 +3,7 @@ using System.Text.Json;
 using DriverAI.Core.Interfaces;
 using DriverAI.Core.Ipc;
 using DriverAI.Core.Models;
+using DriverAI.Core.Security;
 using OperationProgress = DriverAI.Core.Ipc.OperationProgress;
 
 namespace DriverAI.Core.Services;
@@ -50,6 +51,8 @@ public sealed class BackupService : IBackupService
             throw new InvalidOperationException($"Driver export failed: {response.Message}");
         }
 
+        var hashes = await ComputeDirectoryHashesAsync(backupDir, ct);
+
         var info = new DriverBackupInfo(
             BackupId: backupId,
             BackupPath: backupDir,
@@ -57,7 +60,8 @@ public sealed class BackupService : IBackupService
             DeviceName: driver.DeviceName,
             DriverVersion: driver.DriverVersion ?? string.Empty,
             Manufacturer: driver.Manufacturer ?? string.Empty,
-            CreatedAtUtc: DateTime.UtcNow);
+            CreatedAtUtc: DateTime.UtcNow,
+            FileHashes: hashes);
 
         var manifestPath = Path.Combine(backupDir, ManifestFileName);
         var json = JsonSerializer.Serialize(info, BackupJsonContext.Default.DriverBackupInfo);
@@ -103,6 +107,8 @@ public sealed class BackupService : IBackupService
         if (!File.Exists(infPath))
             throw new FileNotFoundException($"Backup INF file not found: {infPath}");
 
+        await VerifyBackupIntegrityAsync(backup, ct);
+
         var response = await _ipcClient.SendAsync(
             ElevatedCommandType.InstallDriver,
             targetPath: infPath,
@@ -118,6 +124,56 @@ public sealed class BackupService : IBackupService
         var backupDir = Path.Combine(_backupsRoot, backupId);
         TryDeleteDirectory(backupDir);
         return Task.CompletedTask;
+    }
+
+    private static async Task<Dictionary<string, string>> ComputeDirectoryHashesAsync(
+        string directory,
+        CancellationToken ct)
+    {
+        var hashes = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var file in Directory.EnumerateFiles(directory, "*", SearchOption.AllDirectories))
+        {
+            var relativePath = Path.GetRelativePath(directory, file);
+            if (relativePath.Equals(ManifestFileName, StringComparison.OrdinalIgnoreCase))
+                continue;
+
+            await using var stream = File.OpenRead(file);
+            var hashBytes = await SHA256.HashDataAsync(stream, ct);
+            hashes[relativePath] = Convert.ToHexString(hashBytes);
+        }
+
+        return hashes;
+    }
+
+    private static async Task VerifyBackupIntegrityAsync(DriverBackupInfo backup, CancellationToken ct)
+    {
+        if (backup.FileHashes is { Count: > 0 })
+        {
+            foreach (var (relativePath, expectedHash) in backup.FileHashes)
+            {
+                var fullPath = Path.Combine(backup.BackupPath, relativePath);
+                if (!File.Exists(fullPath))
+                    throw new FileNotFoundException($"Missing backup file: {relativePath}");
+
+                await using var stream = File.OpenRead(fullPath);
+                var actualHash = Convert.ToHexString(await SHA256.HashDataAsync(stream, ct));
+
+                if (!actualHash.Equals(expectedHash, StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidDataException($"SHA-256 mismatch for {relativePath}. Backup may be corrupted.");
+            }
+        }
+
+        if (OperatingSystem.IsWindows())
+        {
+            var catFiles = Directory.EnumerateFiles(backup.BackupPath, "*.cat", SearchOption.AllDirectories).ToList();
+            foreach (var catFile in catFiles)
+            {
+                if (!CatSignatureVerifier.VerifyCatalogFile(catFile, out var status))
+                    throw new InvalidOperationException(
+                        $"Catalog signature verification failed for {Path.GetFileName(catFile)} (WinVerifyTrust: 0x{status:X8}).");
+            }
+        }
     }
 
     private static void TryDeleteDirectory(string path)

@@ -120,6 +120,39 @@
   <data name="AppTitle" xml:space="preserve">
     <value>DriverAI — Driver Manager</value>
   </data>
+  <data name="BackupDeleted" xml:space="preserve">
+    <value>Backup deleted.</value>
+  </data>
+  <data name="BackupDeleteError" xml:space="preserve">
+    <value>Delete failed: {0}</value>
+  </data>
+  <data name="BackupRestored" xml:space="preserve">
+    <value>Driver {0} restored successfully.</value>
+  </data>
+  <data name="BackupRestoreError" xml:space="preserve">
+    <value>Restore failed: {0}</value>
+  </data>
+  <data name="BackupRestoring" xml:space="preserve">
+    <value>Restoring {0}...</value>
+  </data>
+  <data name="BackupsFoundCount" xml:space="preserve">
+    <value>Backups found: {0}</value>
+  </data>
+  <data name="BackupsLoadError" xml:space="preserve">
+    <value>Failed to load backups: {0}</value>
+  </data>
+  <data name="BackupsLoading" xml:space="preserve">
+    <value>Loading backups...</value>
+  </data>
+  <data name="ButtonDelete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="ButtonRefresh" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
+  <data name="ButtonRestore" xml:space="preserve">
+    <value>Restore</value>
+  </data>
   <data name="FilterAllCategories" xml:space="preserve">
     <value>All categories</value>
   </data>
@@ -200,5 +233,11 @@
   </data>
   <data name="StatusScanning" xml:space="preserve">
     <value>Scanning system drivers...</value>
+  </data>
+  <data name="TabBackups" xml:space="preserve">
+    <value>Backups</value>
+  </data>
+  <data name="TabDrivers" xml:space="preserve">
+    <value>Drivers</value>
   </data>
 </root>

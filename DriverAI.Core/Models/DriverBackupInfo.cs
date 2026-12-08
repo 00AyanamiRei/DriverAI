@@ -9,8 +9,10 @@ public sealed record DriverBackupInfo(
     string DeviceName,
     string DriverVersion,
     string Manufacturer,
-    DateTime CreatedAtUtc);
+    DateTime CreatedAtUtc,
+    Dictionary<string, string>? FileHashes = null);
 
 [JsonSerializable(typeof(DriverBackupInfo))]
 [JsonSerializable(typeof(List<DriverBackupInfo>))]
+[JsonSerializable(typeof(Dictionary<string, string>))]
 public partial class BackupJsonContext : JsonSerializerContext;

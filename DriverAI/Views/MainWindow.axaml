@@ -7,110 +7,159 @@
         Title="{x:Static res:Strings.AppTitle}"
         Width="1000" Height="650">
 
-	<Grid RowDefinitions="Auto,Auto,*,Auto" Margin="12" RowSpacing="10">
-		<!-- Верхня панель -->
-		<Grid Grid.Row="0" ColumnDefinitions="Auto,*" ColumnSpacing="10">
-			<Button Grid.Column="0"
-					Content="{x:Static res:Strings.ScanButton}"
-					Command="{Binding ScanCommand}"
-					IsEnabled="{Binding !IsScanning}" />
-			<TextBox Grid.Column="1"
-					 PlaceholderText="{x:Static res:Strings.SearchWatermark}"
-					 Text="{Binding SearchText}" />
-		</Grid>
+	<TabControl Margin="8">
+		<!-- Вкладка 1: Драйвери -->
+		<TabItem Header="{x:Static res:Strings.TabDrivers}">
+			<Grid RowDefinitions="Auto,Auto,*,Auto" Margin="8" RowSpacing="10">
+				<!-- Верхня панель -->
+				<Grid Grid.Row="0" ColumnDefinitions="Auto,*" ColumnSpacing="10">
+					<Button Grid.Column="0"
+							Content="{x:Static res:Strings.ScanButton}"
+							Command="{Binding ScanCommand}"
+							IsEnabled="{Binding !IsScanning}" />
+					<TextBox Grid.Column="1"
+							 PlaceholderText="{x:Static res:Strings.SearchWatermark}"
+							 Text="{Binding SearchText}" />
+				</Grid>
 
-		<!-- Панель фільтрів -->
-		<WrapPanel Grid.Row="1" Orientation="Horizontal" ItemSpacing="12" LineSpacing="6">
-			<CheckBox Content="{x:Static res:Strings.FilterErrorsOnly}"
-					  IsChecked="{Binding ShowErrorsOnly}" />
-			<CheckBox Content="{x:Static res:Strings.FilterUnsignedOnly}"
-					  IsChecked="{Binding ShowUnsignedOnly}" />
-			<CheckBox Content="{x:Static res:Strings.FilterDisconnectedOnly}"
-					  IsChecked="{Binding ShowDisconnectedOnly}" />
+				<!-- Панель фільтрів -->
+				<WrapPanel Grid.Row="1" Orientation="Horizontal" ItemSpacing="12" LineSpacing="6">
+					<CheckBox Content="{x:Static res:Strings.FilterErrorsOnly}"
+							  IsChecked="{Binding ShowErrorsOnly}" />
+					<CheckBox Content="{x:Static res:Strings.FilterUnsignedOnly}"
+							  IsChecked="{Binding ShowUnsignedOnly}" />
+					<CheckBox Content="{x:Static res:Strings.FilterDisconnectedOnly}"
+							  IsChecked="{Binding ShowDisconnectedOnly}" />
 
-			<ComboBox ItemsSource="{Binding CategoryOptions}"
-					  SelectedItem="{Binding SelectedCategory}"
-					  DisplayMemberBinding="{Binding Label}"
-					  MinWidth="150" />
+					<ComboBox ItemsSource="{Binding CategoryOptions}"
+							  SelectedItem="{Binding SelectedCategory}"
+							  DisplayMemberBinding="{Binding Label}"
+							  MinWidth="150" />
 
-			<ComboBox ItemsSource="{Binding AgeOptions}"
-					  SelectedItem="{Binding SelectedAge}"
-					  DisplayMemberBinding="{Binding Label}"
-					  MinWidth="140" />
-		</WrapPanel>
+					<ComboBox ItemsSource="{Binding AgeOptions}"
+							  SelectedItem="{Binding SelectedAge}"
+							  DisplayMemberBinding="{Binding Label}"
+							  MinWidth="140" />
+				</WrapPanel>
 
-		<!-- Основна область: список + деталі -->
-		<Grid Grid.Row="2" ColumnDefinitions="2*,*" ColumnSpacing="12">
-			<ListBox Grid.Column="0"
-                     ItemsSource="{Binding Drivers}"
-                     SelectedItem="{Binding SelectedDriver}">
-				<ListBox.Styles>
-					<Style Selector="ListBoxItem">
-						<Setter Property="HorizontalContentAlignment" Value="Stretch" />
-					</Style>
-				</ListBox.Styles>
-				<ListBox.ItemTemplate>
-					<DataTemplate>
-						<Grid ColumnDefinitions="*,Auto" Margin="4">
-							<StackPanel Grid.Column="0">
-								<TextBlock Text="{Binding DeviceName}" FontWeight="SemiBold" />
-								<TextBlock Text="{Binding Manufacturer}" FontSize="12" Opacity="0.7" />
-							</StackPanel>
-							<TextBlock Grid.Column="1"
-                                       Text="{Binding DriverVersion}"
-                                       VerticalAlignment="Center"
-                                       FontSize="12" Opacity="0.8" />
-						</Grid>
-					</DataTemplate>
-				</ListBox.ItemTemplate>
-			</ListBox>
+				<!-- Основна область: список + деталі -->
+				<Grid Grid.Row="2" ColumnDefinitions="2*,*" ColumnSpacing="12">
+					<ListBox Grid.Column="0"
+							 ItemsSource="{Binding Drivers}"
+							 SelectedItem="{Binding SelectedDriver}">
+						<ListBox.Styles>
+							<Style Selector="ListBoxItem">
+								<Setter Property="HorizontalContentAlignment" Value="Stretch" />
+							</Style>
+						</ListBox.Styles>
+						<ListBox.ItemTemplate>
+							<DataTemplate>
+								<Grid ColumnDefinitions="*,Auto" Margin="4">
+									<StackPanel Grid.Column="0">
+										<TextBlock Text="{Binding DeviceName}" FontWeight="SemiBold" />
+										<TextBlock Text="{Binding Manufacturer}" FontSize="12" Opacity="0.7" />
+									</StackPanel>
+									<TextBlock Grid.Column="1"
+											   Text="{Binding DriverVersion}"
+											   VerticalAlignment="Center"
+											   FontSize="12" Opacity="0.8" />
+								</Grid>
+							</DataTemplate>
+						</ListBox.ItemTemplate>
+					</ListBox>
 
-			<!-- Панель деталей -->
-			<Border Grid.Column="1" BorderBrush="Gray" BorderThickness="1" CornerRadius="6" Padding="12">
-				<StackPanel Spacing="6" IsVisible="{Binding SelectedDriver, Converter={x:Static ObjectConverters.IsNotNull}}">
-					<TextBlock Text="{Binding SelectedDriver.DeviceName}" FontSize="16" FontWeight="Bold" TextWrapping="Wrap" />
-					<TextBlock>
-						<Run Text="{x:Static res:Strings.LabelManufacturer}" />
-						<Run Text="{Binding SelectedDriver.Manufacturer}" />
-					</TextBlock>
-					<TextBlock>
-						<Run Text="{x:Static res:Strings.LabelVersion}" />
-						<Run Text="{Binding SelectedDriver.DriverVersion}" />
-					</TextBlock>
-					<TextBlock>
-						<Run Text="{x:Static res:Strings.LabelDate}" />
-						<Run Text="{Binding SelectedDriver.DriverDate}" />
-					</TextBlock>
-					<TextBlock>
-						<Run Text="{x:Static res:Strings.LabelCategory}" />
-						<Run Text="{Binding SelectedDriver.Category}" />
-					</TextBlock>
-					<TextBlock>
-						<Run Text="{x:Static res:Strings.LabelInf}" />
-						<Run Text="{Binding SelectedDriver.InfName}" />
-					</TextBlock>
-					<TextBlock>
-						<Run Text="{x:Static res:Strings.LabelSigned}" />
-						<Run Text="{Binding SelectedDriver.IsSigned}" />
-					</TextBlock>
-					<TextBlock>
-						<Run Text="{x:Static res:Strings.LabelErrorCode}" />
-						<Run Text="{Binding SelectedDriver.ErrorCode}" />
-					</TextBlock>
-					
-					<Button Content="{x:Static res:Strings.RemoveDriverButton}"
-							Command="{Binding RemoveSelectedDriverCommand}"
-							Margin="0,12,0,0" />
-					<TextBlock Text="{Binding RemoveDisabledReason}"
-							   IsVisible="{Binding RemoveDisabledReason, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-							   FontSize="12"
-							   Opacity="0.7"
-							   TextWrapping="Wrap" />
+					<!-- Панель деталей -->
+					<Border Grid.Column="1" BorderBrush="Gray" BorderThickness="1" CornerRadius="6" Padding="12">
+						<StackPanel Spacing="6" IsVisible="{Binding SelectedDriver, Converter={x:Static ObjectConverters.IsNotNull}}">
+							<TextBlock Text="{Binding SelectedDriver.DeviceName}" FontSize="16" FontWeight="Bold" TextWrapping="Wrap" />
+							<TextBlock>
+								<Run Text="{x:Static res:Strings.LabelManufacturer}" />
+								<Run Text="{Binding SelectedDriver.Manufacturer}" />
+							</TextBlock>
+							<TextBlock>
+								<Run Text="{x:Static res:Strings.LabelVersion}" />
+								<Run Text="{Binding SelectedDriver.DriverVersion}" />
+							</TextBlock>
+							<TextBlock>
+								<Run Text="{x:Static res:Strings.LabelDate}" />
+								<Run Text="{Binding SelectedDriver.DriverDate}" />
+							</TextBlock>
+							<TextBlock>
+								<Run Text="{x:Static res:Strings.LabelCategory}" />
+								<Run Text="{Binding SelectedDriver.Category}" />
+							</TextBlock>
+							<TextBlock>
+								<Run Text="{x:Static res:Strings.LabelInf}" />
+								<Run Text="{Binding SelectedDriver.InfName}" />
+							</TextBlock>
+							<TextBlock>
+								<Run Text="{x:Static res:Strings.LabelSigned}" />
+								<Run Text="{Binding SelectedDriver.IsSigned}" />
+							</TextBlock>
+							<TextBlock>
+								<Run Text="{x:Static res:Strings.LabelErrorCode}" />
+								<Run Text="{Binding SelectedDriver.ErrorCode}" />
+							</TextBlock>
+
+							<Button Content="{x:Static res:Strings.RemoveDriverButton}"
+									Command="{Binding RemoveSelectedDriverCommand}"
+									Margin="0,12,0,0" />
+							<TextBlock Text="{Binding RemoveDisabledReason}"
+									   IsVisible="{Binding RemoveDisabledReason, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+									   FontSize="12"
+									   Opacity="0.7"
+									   TextWrapping="Wrap" />
+						</StackPanel>
+					</Border>
+				</Grid>
+
+				<!-- Статус-бар -->
+				<TextBlock Grid.Row="3" Text="{Binding StatusText}" FontSize="12" Opacity="0.8" />
+			</Grid>
+		</TabItem>
+
+		<!-- Вкладка 2: Бекапи -->
+		<TabItem Header="{x:Static res:Strings.TabBackups}" DataContext="{Binding Backups}" x:DataType="vm:BackupsViewModel">
+			<Grid RowDefinitions="Auto,*,Auto" Margin="8" RowSpacing="10">
+				<StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="8">
+					<Button Content="{x:Static res:Strings.ButtonRefresh}" Command="{Binding RefreshCommand}" />
+					<Button Content="{x:Static res:Strings.ButtonRestore}" Command="{Binding RestoreCommand}" />
+					<Button Content="{x:Static res:Strings.ButtonDelete}" Command="{Binding DeleteCommand}" />
 				</StackPanel>
-			</Border>
-		</Grid>
 
-		<!-- Статус-бар -->
-		<TextBlock Grid.Row="3" Text="{Binding StatusText}" FontSize="12" Opacity="0.8" />
-	</Grid>
+				<ListBox Grid.Row="1"
+						 ItemsSource="{Binding Backups}"
+						 SelectedItem="{Binding SelectedBackup}">
+					<ListBox.Styles>
+						<Style Selector="ListBoxItem">
+							<Setter Property="HorizontalContentAlignment" Value="Stretch" />
+						</Style>
+					</ListBox.Styles>
+					<ListBox.ItemTemplate>
+						<DataTemplate>
+							<Grid ColumnDefinitions="2*,*,Auto" Margin="4" ColumnSpacing="12">
+								<StackPanel Grid.Column="0">
+									<TextBlock Text="{Binding DeviceName}" FontWeight="SemiBold" />
+									<TextBlock Text="{Binding Manufacturer}" FontSize="12" Opacity="0.7" />
+								</StackPanel>
+								<StackPanel Grid.Column="1" VerticalAlignment="Center">
+									<TextBlock Text="{Binding InfName}" FontSize="12" />
+									<TextBlock Text="{Binding DriverVersion}" FontSize="12" Opacity="0.7" />
+								</StackPanel>
+								<TextBlock Grid.Column="2"
+										   Text="{Binding CreatedAtUtc, StringFormat='{}{0:yyyy-MM-dd HH:mm} UTC'}"
+										   VerticalAlignment="Center"
+										   FontSize="12" Opacity="0.7" />
+							</Grid>
+						</DataTemplate>
+					</ListBox.ItemTemplate>
+				</ListBox>
+
+				<StackPanel Grid.Row="2" Spacing="4">
+					<ProgressBar Minimum="0" Maximum="100" Value="{Binding ProgressPercent}" IsVisible="{Binding IsBusy}" Height="8" />
+					<TextBlock Text="{Binding StatusMessage}" FontSize="12" Opacity="0.85" />
+				</StackPanel>
+			</Grid>
+		</TabItem>
+	</TabControl>
 </Window>

@@ -120,6 +120,39 @@
   <data name="AppTitle" xml:space="preserve">
     <value>DriverAI — Менеджер драйверів</value>
   </data>
+  <data name="BackupDeleted" xml:space="preserve">
+    <value>Бекап видалено.</value>
+  </data>
+  <data name="BackupDeleteError" xml:space="preserve">
+    <value>Помилка видалення: {0}</value>
+  </data>
+  <data name="BackupRestored" xml:space="preserve">
+    <value>Драйвер {0} успішно відновлено.</value>
+  </data>
+  <data name="BackupRestoreError" xml:space="preserve">
+    <value>Помилка відновлення: {0}</value>
+  </data>
+  <data name="BackupRestoring" xml:space="preserve">
+    <value>Відновлення {0}...</value>
+  </data>
+  <data name="BackupsFoundCount" xml:space="preserve">
+    <value>Знайдено бекапів: {0}</value>
+  </data>
+  <data name="BackupsLoadError" xml:space="preserve">
+    <value>Помилка завантаження: {0}</value>
+  </data>
+  <data name="BackupsLoading" xml:space="preserve">
+    <value>Завантаження списку бекапів...</value>
+  </data>
+  <data name="ButtonDelete" xml:space="preserve">
+    <value>Видалити</value>
+  </data>
+  <data name="ButtonRefresh" xml:space="preserve">
+    <value>Оновити</value>
+  </data>
+  <data name="ButtonRestore" xml:space="preserve">
+    <value>Відновити</value>
+  </data>
   <data name="FilterAllCategories" xml:space="preserve">
     <value>Усі категорії</value>
   </data>
@@ -200,5 +233,11 @@
   </data>
   <data name="StatusScanning" xml:space="preserve">
     <value>Сканування драйверів системи...</value>
+  </data>
+  <data name="TabBackups" xml:space="preserve">
+    <value>Бекапи</value>
+  </data>
+  <data name="TabDrivers" xml:space="preserve">
+    <value>Драйвери</value>
   </data>
 </root>

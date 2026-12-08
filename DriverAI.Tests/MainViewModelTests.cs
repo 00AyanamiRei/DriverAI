@@ -1,6 +1,7 @@
 ﻿using DriverAI.Core.Interfaces;
 using DriverAI.Core.Ipc;
 using DriverAI.Core.Models;
+using DriverAI.Core.Services;
 using DriverAI.ViewModels;
 using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
@@ -13,7 +14,8 @@ public sealed class MainViewModelTests
     {
         var scanner = new FakeDriverScanner(drivers);
         var ipcClient = new ElevatedIpcClient("DriverAI.Elevated.exe");
-        return new MainViewModel(scanner, ipcClient, NullLogger<MainViewModel>.Instance);
+        var backups = new BackupsViewModel(new BackupService(ipcClient));
+        return new MainViewModel(scanner, ipcClient, backups, NullLogger<MainViewModel>.Instance);
     }
 
     private static List<DriverInfo> CreateSampleDrivers() =>
