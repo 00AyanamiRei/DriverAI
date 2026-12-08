@@ -35,6 +35,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\DriverAI.Core\DriverAI.Core.csproj" />
+    <ProjectReference Include="..\DriverAI.Elevated\DriverAI.Elevated.csproj" />
   </ItemGroup>
 
   <ItemGroup>

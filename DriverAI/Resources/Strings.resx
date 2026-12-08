@@ -159,6 +159,18 @@
   <data name="LabelVersion" xml:space="preserve">
     <value>Version: </value>
   </data>
+  <data name="RemoveDriverButton" xml:space="preserve">
+    <value>Remove Driver</value>
+  </data>
+  <data name="RemoveHintInbox" xml:space="preserve">
+    <value>Built-in Windows drivers cannot be removed.</value>
+  </data>
+  <data name="RemoveHintNoInf" xml:space="preserve">
+    <value>INF file is unknown for this driver.</value>
+  </data>
+  <data name="RemoveHintPrinter" xml:space="preserve">
+    <value>Printer drivers are managed by Print Spooler and cannot be removed here.</value>
+  </data>
   <data name="ScanButton" xml:space="preserve">
     <value>Scan Drivers</value>
   </data>
@@ -168,6 +180,9 @@
   <data name="StatusCancelled" xml:space="preserve">
     <value>Scan cancelled.</value>
   </data>
+  <data name="StatusDriverRemoved" xml:space="preserve">
+    <value>Driver {0} removed.</value>
+  </data>
   <data name="StatusError" xml:space="preserve">
     <value>Error: </value>
   </data>
@@ -176,6 +191,12 @@
   </data>
   <data name="StatusReady" xml:space="preserve">
     <value>Ready</value>
+  </data>
+  <data name="StatusRemoveFailed" xml:space="preserve">
+    <value>Failed to remove driver: {0}</value>
+  </data>
+  <data name="StatusRemovingDriver" xml:space="preserve">
+    <value>Removing {0}...</value>
   </data>
   <data name="StatusScanning" xml:space="preserve">
     <value>Scanning system drivers...</value>

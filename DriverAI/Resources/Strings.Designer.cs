@@ -187,6 +187,42 @@ namespace DriverAI.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Remove Driver.
+        /// </summary>
+        public static string RemoveDriverButton {
+            get {
+                return ResourceManager.GetString("RemoveDriverButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Built-in Windows drivers cannot be removed..
+        /// </summary>
+        public static string RemoveHintInbox {
+            get {
+                return ResourceManager.GetString("RemoveHintInbox", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to INF file is unknown for this driver..
+        /// </summary>
+        public static string RemoveHintNoInf {
+            get {
+                return ResourceManager.GetString("RemoveHintNoInf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Printer drivers are managed by Print Spooler and cannot be removed here..
+        /// </summary>
+        public static string RemoveHintPrinter {
+            get {
+                return ResourceManager.GetString("RemoveHintPrinter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Scan Drivers.
         /// </summary>
         public static string ScanButton {
@@ -214,6 +250,15 @@ namespace DriverAI.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Driver {0} removed..
+        /// </summary>
+        public static string StatusDriverRemoved {
+            get {
+                return ResourceManager.GetString("StatusDriverRemoved", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Error: .
         /// </summary>
         public static string StatusError {
@@ -237,6 +282,24 @@ namespace DriverAI.Resources {
         public static string StatusReady {
             get {
                 return ResourceManager.GetString("StatusReady", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Failed to remove driver: {0}.
+        /// </summary>
+        public static string StatusRemoveFailed {
+            get {
+                return ResourceManager.GetString("StatusRemoveFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Removing {0}....
+        /// </summary>
+        public static string StatusRemovingDriver {
+            get {
+                return ResourceManager.GetString("StatusRemovingDriver", resourceCulture);
             }
         }
         

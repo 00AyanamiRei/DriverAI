@@ -1,13 +1,14 @@
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using DriverAI.Core.Interfaces;
+using DriverAI.Core.Security;
+using DriverAI.Core.Services;
 using DriverAI.ViewModels;
 using DriverAI.Views;
 using Microsoft.Extensions.DependencyInjection;
 using Serilog;
-
-using DriverAI.Core.Interfaces;
-using DriverAI.Core.Services;
+using DriverAI.Core.Ipc;
 
 namespace DriverAI;
 
@@ -70,13 +71,16 @@ public partial class App : Application
     {
         services.AddLogging(builder => builder.AddSerilog(dispose: true));
 
-        // ViewModels
-        services.AddTransient<MainViewModel>();
-
-        // Тут пізніше реєструватимемо IDriverScanner, проксі тощо
-
         // Core services
         services.AddSingleton<IDriverScanner, WmiDriverScanner>();
+        services.AddSingleton<IFileSecurityReader, WindowsFileSecurityReader>();
+        services.AddSingleton<PathSecurityValidator>();
+
+        services.AddSingleton(_ =>
+        {
+            var elevatedPath = Path.Combine(AppContext.BaseDirectory, "DriverAI.Elevated.exe");
+            return new ElevatedIpcClient(elevatedPath);
+        });
 
         // ViewModels
         services.AddTransient<MainViewModel>();

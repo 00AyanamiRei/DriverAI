@@ -157,7 +157,19 @@
     <value>Підпис: </value>
   </data>
   <data name="LabelVersion" xml:space="preserve">
-    <value>Version: </value>
+    <value>Версія: </value>
+  </data>
+  <data name="RemoveDriverButton" xml:space="preserve">
+    <value>Видалити драйвер</value>
+  </data>
+  <data name="RemoveHintInbox" xml:space="preserve">
+    <value>Вбудовані драйвери Windows не можна видалити.</value>
+  </data>
+  <data name="RemoveHintNoInf" xml:space="preserve">
+    <value>Для цього драйвера не вказано INF-файл.</value>
+  </data>
+  <data name="RemoveHintPrinter" xml:space="preserve">
+    <value>Драйвери принтерів керуються службою друку і не видаляються тут.</value>
   </data>
   <data name="ScanButton" xml:space="preserve">
     <value>Сканувати драйвери</value>
@@ -168,6 +180,9 @@
   <data name="StatusCancelled" xml:space="preserve">
     <value>Сканування скасовано.</value>
   </data>
+  <data name="StatusDriverRemoved" xml:space="preserve">
+    <value>Драйвер {0} видалено.</value>
+  </data>
   <data name="StatusError" xml:space="preserve">
     <value>Помилка: </value>
   </data>
@@ -176,6 +191,12 @@
   </data>
   <data name="StatusReady" xml:space="preserve">
     <value>Готово</value>
+  </data>
+  <data name="StatusRemoveFailed" xml:space="preserve">
+    <value>Помилка видалення: {0}</value>
+  </data>
+  <data name="StatusRemovingDriver" xml:space="preserve">
+    <value>Видалення {0}...</value>
   </data>
   <data name="StatusScanning" xml:space="preserve">
     <value>Сканування драйверів системи...</value>

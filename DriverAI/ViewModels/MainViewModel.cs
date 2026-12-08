@@ -1,15 +1,16 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using DriverAI.Core.Interfaces;
+using DriverAI.Core.Ipc;
+using DriverAI.Core.Models;
+using DriverAI.Resources;
+using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.Mvvm.Input;
-using DriverAI.Core.Interfaces;
-using DriverAI.Core.Models;
-using DriverAI.Resources;
-using Microsoft.Extensions.Logging;
 
 namespace DriverAI.ViewModels;
 
@@ -19,6 +20,7 @@ public sealed record AgeFilterOption(int? Years, string Label);
 public partial class MainViewModel : ViewModelBase
 {
     private readonly IDriverScanner _scanner;
+    private readonly ElevatedIpcClient _ipcClient;
     private readonly ILogger<MainViewModel> _logger;
     private IReadOnlyList<DriverInfo> _allDrivers = [];
 
@@ -54,9 +56,10 @@ public partial class MainViewModel : ViewModelBase
     public IReadOnlyList<CategoryFilterOption> CategoryOptions { get; }
     public IReadOnlyList<AgeFilterOption> AgeOptions { get; }
 
-    public MainViewModel(IDriverScanner scanner, ILogger<MainViewModel> logger)
+    public MainViewModel(IDriverScanner scanner, ElevatedIpcClient ipcClient, ILogger<MainViewModel> logger)
     {
         _scanner = scanner;
+        _ipcClient = ipcClient;
         _logger = logger;
 
         CategoryOptions =
@@ -149,5 +152,69 @@ public partial class MainViewModel : ViewModelBase
         }
 
         Drivers = new ObservableCollection<DriverInfo>(query);
+    }
+
+    public string? RemoveDisabledReason
+    {
+        get
+        {
+            if (SelectedDriver is null)
+                return null;
+
+            if (SelectedDriver.IsPrinterDriver)
+                return Strings.RemoveHintPrinter;
+
+            if (string.IsNullOrWhiteSpace(SelectedDriver.InfName))
+                return Strings.RemoveHintNoInf;
+
+            if (!SelectedDriver.InfName.StartsWith("oem", StringComparison.OrdinalIgnoreCase))
+                return Strings.RemoveHintInbox;
+
+            return null;
+        }
+    }
+
+    private bool CanRemoveSelectedDriver() =>
+        !IsScanning && SelectedDriver is not null && RemoveDisabledReason is null;
+
+    partial void OnSelectedDriverChanged(DriverInfo? value)
+    {
+        OnPropertyChanged(nameof(RemoveDisabledReason));
+        RemoveSelectedDriverCommand.NotifyCanExecuteChanged();
+    }
+
+    [RelayCommand(CanExecute = nameof(CanRemoveSelectedDriver))]
+    private async Task RemoveSelectedDriverAsync(CancellationToken ct)
+    {
+        if (SelectedDriver?.InfName is not { Length: > 0 } infName)
+            return;
+
+        try
+        {
+            StatusText = string.Format(Strings.StatusRemovingDriver, infName);
+
+            if (!_ipcClient.IsConnected)
+                await _ipcClient.ConnectAsync(ct);
+
+            var response = await _ipcClient.SendAsync(
+                ElevatedCommandType.RemoveDriver,
+                infName: infName,
+                ct: ct);
+
+            if (response.Success)
+            {
+                StatusText = string.Format(Strings.StatusDriverRemoved, infName);
+                await ScanAsync(ct);
+            }
+            else
+            {
+                StatusText = string.Format(Strings.StatusRemoveFailed, response.Message);
+            }
+        }
+        catch (Exception ex)
+        {
+            StatusText = string.Format(Strings.StatusError, ex.Message);
+            _logger.LogError(ex, "Failed to remove driver {InfName}.", infName);
+        }
     }
 }

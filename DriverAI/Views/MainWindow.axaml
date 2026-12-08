@@ -97,6 +97,15 @@
 						<Run Text="{x:Static res:Strings.LabelErrorCode}" />
 						<Run Text="{Binding SelectedDriver.ErrorCode}" />
 					</TextBlock>
+					
+					<Button Content="{x:Static res:Strings.RemoveDriverButton}"
+							Command="{Binding RemoveSelectedDriverCommand}"
+							Margin="0,12,0,0" />
+					<TextBlock Text="{Binding RemoveDisabledReason}"
+							   IsVisible="{Binding RemoveDisabledReason, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+							   FontSize="12"
+							   Opacity="0.7"
+							   TextWrapping="Wrap" />
 				</StackPanel>
 			</Border>
 		</Grid>
