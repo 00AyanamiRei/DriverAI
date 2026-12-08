@@ -4,8 +4,11 @@ namespace DriverAI.Core.Ipc;
 
 public enum ElevatedCommandType
 {
+    Handshake,
+    Cancel,
     Ping,
     RemoveDriver,
+    ExportDriver,
     InstallDriver,
     Shutdown
 }
@@ -14,7 +17,8 @@ public sealed record ElevatedRequest(
     string RequestId,
     ElevatedCommandType Command,
     string? TargetPath = null,
-    string? InfName = null);
+    string? InfName = null,
+    int ProtocolVersion = IpcProtocol.CurrentVersion);
 
 public sealed record ElevatedResponse(
     string RequestId,
@@ -24,4 +28,6 @@ public sealed record ElevatedResponse(
 
 [JsonSerializable(typeof(ElevatedRequest))]
 [JsonSerializable(typeof(ElevatedResponse))]
+[JsonSerializable(typeof(OperationProgress))]
+[JsonSerializable(typeof(IpcServerMessage))]
 public partial class IpcJsonContext : JsonSerializerContext;

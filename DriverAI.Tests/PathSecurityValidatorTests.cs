@@ -85,21 +85,101 @@ public sealed class PathSecurityValidatorTests
         Assert.False(validator.IsPathSafe(target, Root));
     }
 
+    [Fact]
+    public void ValidateSecureDirectory_ValidSystemOwnedDirectory_ReturnsTrue()
+    {
+        var dir = @"C:\ProgramData\DriverAI\Backups";
+        var reader = new FakeFileSecurityReader(
+            existingPaths: [dir],
+            ownerSid: "S-1-5-18", // SYSTEM
+            accessRules:
+            [
+                new FileAccessRuleInfo("S-1-5-18", IsAllow: true, HasWriteOrModifyRights: true),
+                new FileAccessRuleInfo("S-1-5-32-545", IsAllow: true, HasWriteOrModifyRights: false) // Users: Read-only
+            ]);
+
+        var validator = new PathSecurityValidator(reader);
+        var result = validator.ValidateSecureDirectory(dir);
+
+        Assert.True(result.IsValid);
+    }
+
+    [Fact]
+    public void ValidateSecureDirectory_UntrustedOwner_ReturnsFalse()
+    {
+        var dir = @"C:\ProgramData\DriverAI\Backups";
+        var reader = new FakeFileSecurityReader(
+            existingPaths: [dir],
+            ownerSid: "S-1-5-21-1000"); // Звичайний користувач
+
+        var validator = new PathSecurityValidator(reader);
+        var result = validator.ValidateSecureDirectory(dir);
+
+        Assert.False(result.IsValid);
+        Assert.Contains("owner", result.FailureReason, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void ValidateSecureDirectory_UsersHaveWriteAccess_ReturnsFalse()
+    {
+        var dir = @"C:\ProgramData\DriverAI\Backups";
+        var reader = new FakeFileSecurityReader(
+            existingPaths: [dir],
+            ownerSid: "S-1-5-32-544", // Administrators
+            accessRules:
+            [
+                new FileAccessRuleInfo("S-1-5-32-545", IsAllow: true, HasWriteOrModifyRights: true) // Users: Write!
+            ]);
+
+        var validator = new PathSecurityValidator(reader);
+        var result = validator.ValidateSecureDirectory(dir);
+
+        Assert.False(result.IsValid);
+        Assert.Contains("DACL", result.FailureReason, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void ValidateSecureDirectory_FinalPathMismatch_ReturnsFalse()
+    {
+        var dir = @"C:\ProgramData\DriverAI\Backups";
+        var reader = new FakeFileSecurityReader(
+            existingPaths: [dir],
+            finalPath: @"D:\Redirected\Backups");
+
+        var validator = new PathSecurityValidator(reader);
+        var result = validator.ValidateSecureDirectory(dir);
+
+        Assert.False(result.IsValid);
+        Assert.Contains("Final path", result.FailureReason, StringComparison.OrdinalIgnoreCase);
+    }   
+
     private sealed class FakeFileSecurityReader : IFileSecurityReader
     {
         private readonly HashSet<string> _reparsePoints;
+        private readonly HashSet<string> _existingPaths;
+        private readonly string? _finalPath;
+        private readonly string? _ownerSid;
+        private readonly IReadOnlyList<FileAccessRuleInfo> _accessRules;
 
-        public FakeFileSecurityReader(IEnumerable<string>? reparsePoints = null)
+        public FakeFileSecurityReader(
+            IEnumerable<string>? reparsePoints = null,
+            IEnumerable<string>? existingPaths = null,
+            string? finalPath = null,
+            string? ownerSid = "S-1-5-18",
+            IReadOnlyList<FileAccessRuleInfo>? accessRules = null)
         {
-            _reparsePoints = new HashSet<string>(
-                reparsePoints ?? [],
-                StringComparer.OrdinalIgnoreCase);
+            _reparsePoints = new HashSet<string>(reparsePoints ?? [], StringComparer.OrdinalIgnoreCase);
+            _existingPaths = new HashSet<string>(existingPaths ?? [], StringComparer.OrdinalIgnoreCase);
+            _finalPath = finalPath;
+            _ownerSid = ownerSid;
+            _accessRules = accessRules ?? [];
         }
 
-        public bool Exists(string path) => _reparsePoints.Contains(path);
-
+        public bool Exists(string path) => _reparsePoints.Contains(path) || _existingPaths.Contains(path);
         public bool IsReparsePoint(string path) => _reparsePoints.Contains(path);
-
         public string GetFullPath(string path) => Path.GetFullPath(path);
+        public string? GetFinalPath(string path) => _finalPath ?? Path.GetFullPath(path);
+        public string? GetOwnerSid(string path) => _ownerSid;
+        public IReadOnlyList<FileAccessRuleInfo> GetAccessRules(string path) => _accessRules;
     }
 }

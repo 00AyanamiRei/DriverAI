@@ -2,8 +2,27 @@
 
 namespace DriverAI.Core.Security;
 
+public sealed record SecurityValidationResult(bool IsValid, string? FailureReason = null);
+
 public sealed class PathSecurityValidator
 {
+    private const string SystemSid = "S-1-5-18";
+    private const string AdministratorsSid = "S-1-5-32-544";
+    private const string TrustedInstallerSid = "S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464";
+
+    private static readonly HashSet<string> AllowedWriteSids = new(StringComparer.OrdinalIgnoreCase)
+    {
+        SystemSid,
+        AdministratorsSid,
+        TrustedInstallerSid
+    };
+
+    private static readonly HashSet<string> AllowedOwnerSids = new(StringComparer.OrdinalIgnoreCase)
+    {
+        SystemSid,
+        AdministratorsSid
+    };
+
     private readonly IFileSecurityReader _fileReader;
 
     public PathSecurityValidator(IFileSecurityReader fileReader)
@@ -11,45 +30,105 @@ public sealed class PathSecurityValidator
         _fileReader = fileReader;
     }
 
-    /// <summary>
-    /// Перевіряє, чи шлях безпечний, знаходиться в межах allowedRoot і не містить symlink/junction.
-    /// </summary>
     public bool IsPathSafe(string targetPath, string allowedRoot)
     {
-        if (string.IsNullOrWhiteSpace(targetPath) || string.IsNullOrWhiteSpace(allowedRoot))
-            return false;
+        return ValidatePathStructure(targetPath, allowedRoot).IsValid;
+    }
+
+    /// <summary>
+    /// Повна перевірка захищеного каталогу (шлях, reparse points, GetFinalPath, власник та DACL).
+    /// </summary>
+    public SecurityValidationResult ValidateSecureDirectory(string targetPath, string? allowedRoot = null)
+    {
+        var structureResult = ValidatePathStructure(targetPath, allowedRoot);
+        if (!structureResult.IsValid)
+            return structureResult;
+
+        var fullTarget = _fileReader.GetFullPath(targetPath)
+            .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+
+        if (!_fileReader.Exists(fullTarget))
+            return new SecurityValidationResult(false, "Target directory does not exist.");
+
+        // 1. Перевірка GetFinalPathNameByHandle (відсутність прихованих junction/symlink)
+        var finalPath = _fileReader.GetFinalPath(fullTarget)?
+            .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+
+        if (string.IsNullOrEmpty(finalPath) ||
+            !finalPath.Equals(fullTarget, StringComparison.OrdinalIgnoreCase))
+        {
+            return new SecurityValidationResult(false, "Final path does not match target path (possible symlink or junction).");
+        }
+
+        // 2. Перевірка власника (SYSTEM або Administrators)
+        var ownerSid = _fileReader.GetOwnerSid(fullTarget);
+        if (string.IsNullOrEmpty(ownerSid) || !AllowedOwnerSids.Contains(ownerSid))
+        {
+            return new SecurityValidationResult(false, $"Untrusted directory owner SID: {ownerSid ?? "unknown"}.");
+        }
+
+        // 3. Перевірка DACL (запис дозволено лише SYSTEM, Administrators, TrustedInstaller)
+        var rules = _fileReader.GetAccessRules(fullTarget);
+        foreach (var rule in rules)
+        {
+            if (rule.IsAllow && rule.HasWriteOrModifyRights && !AllowedWriteSids.Contains(rule.IdentitySid))
+            {
+                return new SecurityValidationResult(false, $"Insecure DACL: write access granted to {rule.IdentitySid}.");
+            }
+        }
+
+        return new SecurityValidationResult(true);
+    }
+
+    private SecurityValidationResult ValidatePathStructure(string targetPath, string? allowedRoot)
+    {
+        if (string.IsNullOrWhiteSpace(targetPath))
+            return new SecurityValidationResult(false, "Target path is empty.");
 
         string fullTarget;
-        string fullRoot;
-
         try
         {
             fullTarget = _fileReader.GetFullPath(targetPath)
                 .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
-            fullRoot = _fileReader.GetFullPath(allowedRoot)
-                .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
         }
         catch
         {
-            return false;
+            return new SecurityValidationResult(false, "Invalid target path format.");
         }
 
-        // 1. Перевірка, що шлях знаходиться всередині дозволеної директорії
-        var rootWithSlash = fullRoot + Path.DirectorySeparatorChar;
-        if (!fullTarget.Equals(fullRoot, StringComparison.OrdinalIgnoreCase) &&
-            !fullTarget.StartsWith(rootWithSlash, StringComparison.OrdinalIgnoreCase))
+        string? fullRoot = null;
+        if (!string.IsNullOrWhiteSpace(allowedRoot))
         {
-            return false;
+            try
+            {
+                fullRoot = _fileReader.GetFullPath(allowedRoot)
+                    .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            }
+            catch
+            {
+                return new SecurityValidationResult(false, "Invalid root path format.");
+            }
+
+            var rootWithSlash = fullRoot + Path.DirectorySeparatorChar;
+            if (!fullTarget.Equals(fullRoot, StringComparison.OrdinalIgnoreCase) &&
+                !fullTarget.StartsWith(rootWithSlash, StringComparison.OrdinalIgnoreCase))
+            {
+                return new SecurityValidationResult(false, "Target path is outside the allowed root directory.");
+            }
+        }
+        else if (allowedRoot is not null)
+        {
+            return new SecurityValidationResult(false, "Allowed root path is empty.");
         }
 
-        // 2. Перевірка кожного сегмента шляху на ReparsePoint (symlink / junction)
+        // Перевірка кожного сегмента шляху на ReparsePoint
         var current = fullTarget;
         while (!string.IsNullOrEmpty(current))
         {
             if (_fileReader.Exists(current) && _fileReader.IsReparsePoint(current))
-                return false;
+                return new SecurityValidationResult(false, $"Reparse point detected at: {current}");
 
-            if (current.Equals(fullRoot, StringComparison.OrdinalIgnoreCase))
+            if (fullRoot is not null && current.Equals(fullRoot, StringComparison.OrdinalIgnoreCase))
                 break;
 
             var parent = Path.GetDirectoryName(current);
@@ -59,6 +138,6 @@ public sealed class PathSecurityValidator
             current = parent;
         }
 
-        return true;
+        return new SecurityValidationResult(true);
     }
 }

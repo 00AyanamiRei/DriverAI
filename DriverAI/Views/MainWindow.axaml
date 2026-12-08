@@ -15,7 +15,7 @@
 					Command="{Binding ScanCommand}"
 					IsEnabled="{Binding !IsScanning}" />
 			<TextBox Grid.Column="1"
-					 Watermark="{x:Static res:Strings.SearchWatermark}"
+					 PlaceholderText="{x:Static res:Strings.SearchWatermark}"
 					 Text="{Binding SearchText}" />
 		</Grid>
 

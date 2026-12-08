@@ -1,14 +1,15 @@
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using DriverAI.Services.Proxies;
 using DriverAI.Core.Interfaces;
+using DriverAI.Core.Ipc;
 using DriverAI.Core.Security;
 using DriverAI.Core.Services;
 using DriverAI.ViewModels;
 using DriverAI.Views;
 using Microsoft.Extensions.DependencyInjection;
 using Serilog;
-using DriverAI.Core.Ipc;
 
 namespace DriverAI;
 
@@ -81,6 +82,11 @@ public partial class App : Application
             var elevatedPath = Path.Combine(AppContext.BaseDirectory, "DriverAI.Elevated.exe");
             return new ElevatedIpcClient(elevatedPath);
         });
+
+        services.AddSingleton<BackupService>();
+        services.AddSingleton<IBackupService, ElevatedBackupProxy>();
+        services.AddSingleton<ElevatedPnpUtilProxy>();
+        services.AddSingleton<ElevatedRestorePointProxy>();
 
         // ViewModels
         services.AddTransient<MainViewModel>();

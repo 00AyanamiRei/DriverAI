@@ -1,10 +1,21 @@
 ﻿using DriverAI.Core.Models;
+using OperationProgress = DriverAI.Core.Ipc.OperationProgress;
 
 namespace DriverAI.Core.Interfaces;
 
 public interface IBackupService
 {
-    Task<string> BackupDriverAsync(DriverInfo driver, string backupRootFolder, CancellationToken ct = default);
-    Task<string> BackupAllDriversAsync(string backupRootFolder, IProgress<OperationProgress>? progress = null, CancellationToken ct = default);
-    Task RestoreDriverAsync(string backupFolder, CancellationToken ct = default);
+    Task<DriverBackupInfo> CreateBackupAsync(
+        DriverInfo driver,
+        IProgress<OperationProgress>? progress = null,
+        CancellationToken ct = default);
+
+    Task<IReadOnlyList<DriverBackupInfo>> GetBackupsAsync(CancellationToken ct = default);
+
+    Task RestoreBackupAsync(
+        DriverBackupInfo backup,
+        IProgress<OperationProgress>? progress = null,
+        CancellationToken ct = default);
+
+    Task DeleteBackupAsync(string backupId, CancellationToken ct = default);
 }

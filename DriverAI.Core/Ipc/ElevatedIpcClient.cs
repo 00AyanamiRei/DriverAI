@@ -49,10 +49,11 @@ public sealed class ElevatedIpcClient : IAsyncDisposable
     }
 
     public async Task<ElevatedResponse> SendAsync(
-        ElevatedCommandType command,
-        string? targetPath = null,
-        string? infName = null,
-        CancellationToken ct = default)
+                                                  ElevatedCommandType command,
+                                                  string? infName = null,
+                                                  string? targetPath = null,
+                                                  IProgress<OperationProgress>? progress = null,
+                                                  CancellationToken ct = default)
     {
         if (!IsConnected || _writer is null || _reader is null)
             throw new InvalidOperationException("IPC client is not connected.");
@@ -87,5 +88,46 @@ public sealed class ElevatedIpcClient : IAsyncDisposable
         _reader?.Dispose();
         if (_pipe is not null) await _pipe.DisposeAsync();
         _process?.Dispose();
+    }
+
+    public async Task HandshakeAsync(CancellationToken ct = default)
+    {
+        var request = new ElevatedRequest(
+            RequestId: Guid.NewGuid().ToString("N"),
+            Command: ElevatedCommandType.Handshake,
+            ProtocolVersion: IpcProtocol.CurrentVersion);
+
+        await WriteRequestAsync(request, ct);
+        var msg = await ReadServerMessageAsync(ct);
+
+        if (msg?.Type != IpcServerMessageType.HandshakeAck ||
+            msg.ProtocolVersion != IpcProtocol.CurrentVersion)
+        {
+            throw new InvalidOperationException(
+                $"IPC protocol version mismatch. Expected {IpcProtocol.CurrentVersion}, got {msg?.ProtocolVersion}.");
+        }
+    }
+
+    
+    private async Task WriteRequestAsync(ElevatedRequest request, CancellationToken ct)
+    {
+        if (_writer is null)
+            throw new InvalidOperationException("IPC client is not connected.");
+
+        var json = System.Text.Json.JsonSerializer.Serialize(request, IpcJsonContext.Default.ElevatedRequest);
+        await _writer.WriteLineAsync(json.AsMemory(), ct);
+        await _writer.FlushAsync(ct);
+    }
+
+    private async Task<IpcServerMessage?> ReadServerMessageAsync(CancellationToken ct)
+    {
+        if (_reader is null)
+            throw new InvalidOperationException("IPC client is not connected.");
+
+        var line = await _reader.ReadLineAsync(ct);
+        if (string.IsNullOrWhiteSpace(line))
+            return null;
+
+        return System.Text.Json.JsonSerializer.Deserialize(line, IpcJsonContext.Default.IpcServerMessage);
     }
 }

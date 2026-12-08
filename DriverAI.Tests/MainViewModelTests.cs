@@ -1,0 +1,191 @@
+﻿using DriverAI.Core.Interfaces;
+using DriverAI.Core.Ipc;
+using DriverAI.Core.Models;
+using DriverAI.ViewModels;
+using Microsoft.Extensions.Logging.Abstractions;
+using Xunit;
+
+namespace DriverAI.Tests;
+
+public sealed class MainViewModelTests
+{
+    private static MainViewModel CreateViewModel(IEnumerable<DriverInfo> drivers)
+    {
+        var scanner = new FakeDriverScanner(drivers);
+        var ipcClient = new ElevatedIpcClient("DriverAI.Elevated.exe");
+        return new MainViewModel(scanner, ipcClient, NullLogger<MainViewModel>.Instance);
+    }
+
+    private static List<DriverInfo> CreateSampleDrivers() =>
+     [
+         new DriverInfo
+        {
+            Id = "1",
+            DeviceName = "NVIDIA GeForce RTX 4070",
+            Manufacturer = "NVIDIA",
+            InfName = "oem12.inf",
+            DriverVersion = "31.0.15.5123",
+            DriverDate = DateOnly.FromDateTime(DateTime.UtcNow.AddYears(-1)),
+            Category = DriverCategory.Display,
+            IsSigned = true,
+            ErrorCode = 0,
+            HardwareIds = [@"PCI\VEN_10DE&DEV_2786"]
+        },
+        new DriverInfo
+        {
+            Id = "2",
+            DeviceName = "Unknown USB Device",
+            Manufacturer = "Generic",
+            InfName = "oem45.inf",
+            DriverVersion = "1.0.0.0",
+            DriverDate = DateOnly.FromDateTime(DateTime.UtcNow.AddYears(-6)),
+            Category = DriverCategory.Printer,
+            IsSigned = false,
+            ErrorCode = 43,
+            HardwareIds = [@"USB\VID_1234&PID_5678"]
+        },
+        new DriverInfo
+        {
+            Id = "3",
+            DeviceName = "Microsoft Print To PDF",
+            Manufacturer = "Microsoft",
+            InfName = "",
+            DriverVersion = "10.0.22621.1",
+            DriverDate = DateOnly.FromDateTime(DateTime.UtcNow.AddYears(-3)),
+            Category = DriverCategory.Printer,
+            IsSigned = true,
+            IsPrinterDriver = true,
+            ErrorCode = 0
+        },
+        new DriverInfo
+        {
+            Id = "4",
+            DeviceName = "Standard PS/2 Keyboard",
+            Manufacturer = "Microsoft",
+            InfName = "keyboard.inf",
+            DriverVersion = "10.0.22621.1",
+            DriverDate = DateOnly.FromDateTime(DateTime.UtcNow.AddYears(-3)),
+            Category = DriverCategory.Printer,
+            IsSigned = true,
+            IsDisconnected = true,
+            ErrorCode = 0
+        }
+     ];
+
+    [Fact]
+    public async Task ScanCommand_PopulatesDriversFromScanner()
+    {
+        var vm = CreateViewModel(CreateSampleDrivers());
+
+        await vm.ScanCommand.ExecuteAsync(null);
+
+        Assert.Equal(4, vm.Drivers.Count);
+    }
+
+    [Theory]
+    [InlineData("nvidia", 1)]
+    [InlineData("oem45.inf", 1)]
+    [InlineData("VEN_10DE", 1)]
+    [InlineData("Microsoft", 2)]
+    public async Task SearchText_FiltersByNameManufacturerInfAndHardwareId(string query, int expectedCount)
+    {
+        var vm = CreateViewModel(CreateSampleDrivers());
+        await vm.ScanCommand.ExecuteAsync(null);
+
+        vm.SearchText = query;
+
+        Assert.Equal(expectedCount, vm.Drivers.Count);
+    }
+
+    [Fact]
+    public async Task ShowErrorsOnly_FiltersDriversWithErrorCode()
+    {
+        var vm = CreateViewModel(CreateSampleDrivers());
+        await vm.ScanCommand.ExecuteAsync(null);
+
+        vm.ShowErrorsOnly = true;
+
+        var driver = Assert.Single(vm.Drivers);
+        Assert.Equal(43, driver.ErrorCode);
+    }
+
+    [Fact]
+    public async Task ShowUnsignedOnly_FiltersUnsignedDrivers()
+    {
+        var vm = CreateViewModel(CreateSampleDrivers());
+        await vm.ScanCommand.ExecuteAsync(null);
+
+        vm.ShowUnsignedOnly = true;
+
+        var driver = Assert.Single(vm.Drivers);
+        Assert.False(driver.IsSigned);
+    }
+
+    [Fact]
+    public async Task ShowDisconnectedOnly_FiltersDisconnectedDrivers()
+    {
+        var vm = CreateViewModel(CreateSampleDrivers());
+        await vm.ScanCommand.ExecuteAsync(null);
+
+        vm.ShowDisconnectedOnly = true;
+
+        var driver = Assert.Single(vm.Drivers);
+        Assert.True(driver.IsDisconnected);
+    }
+
+    [Fact]
+    public async Task SelectedCategory_FiltersByCategory()
+    {
+        var vm = CreateViewModel(CreateSampleDrivers());
+        await vm.ScanCommand.ExecuteAsync(null);
+
+        vm.SelectedCategory = vm.CategoryOptions.First(c => c.Category == DriverCategory.Display);
+
+        var driver = Assert.Single(vm.Drivers);
+        Assert.Equal(DriverCategory.Display, driver.Category);
+    }
+
+    [Fact]
+    public async Task SelectedAge_FiltersDriversOlderThanThreshold()
+    {
+        var vm = CreateViewModel(CreateSampleDrivers());
+        await vm.ScanCommand.ExecuteAsync(null);
+
+        vm.SelectedAge = vm.AgeOptions.First(a => a.Years == 5);
+
+        var driver = Assert.Single(vm.Drivers);
+        Assert.Equal("Unknown USB Device", driver.DeviceName);
+    }
+
+    [Fact]
+    public void RemoveDisabledReason_ValidatesDriverEligibility()
+    {
+        var samples = CreateSampleDrivers();
+        var vm = CreateViewModel(samples);
+
+        vm.SelectedDriver = samples[0]; // oem12.inf
+        Assert.Null(vm.RemoveDisabledReason);
+        Assert.True(vm.RemoveSelectedDriverCommand.CanExecute(null));
+
+        vm.SelectedDriver = samples[2]; // Printer, empty INF
+        Assert.NotNull(vm.RemoveDisabledReason);
+        Assert.False(vm.RemoveSelectedDriverCommand.CanExecute(null));
+
+        vm.SelectedDriver = samples[3]; // Inbox keyboard.inf
+        Assert.NotNull(vm.RemoveDisabledReason);
+        Assert.False(vm.RemoveSelectedDriverCommand.CanExecute(null));
+    }
+
+    private sealed class FakeDriverScanner : IDriverScanner
+    {
+        private readonly IReadOnlyList<DriverInfo> _drivers;
+
+        public FakeDriverScanner(IEnumerable<DriverInfo> drivers)
+        {
+            _drivers = drivers.ToList();
+        }
+
+        public Task<IReadOnlyList<DriverInfo>> ScanAsync(CancellationToken ct = default) =>
+            Task.FromResult(_drivers);
+    }
+}
