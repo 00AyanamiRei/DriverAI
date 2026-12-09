@@ -12,7 +12,10 @@ public enum ElevatedCommandType
     InstallDriver,
     Shutdown,
     CreateRestorePoint,
-    RemovePrinterDriver
+    RemovePrinterDriver,
+    SearchDriverUpdates,
+    InstallDriverUpdate,
+    InstallCatalogUpdate
 }
 
 public sealed record ElevatedRequest(

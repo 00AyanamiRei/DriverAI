@@ -1,12 +1,16 @@
-﻿using System.Diagnostics;
+﻿using DriverAI.Core.Interfaces;
+using DriverAI.Core.Ipc;
+using DriverAI.Core.Models;
+using DriverAI.Core.Security;
+using DriverAI.Elevated.Services;
+using System.Diagnostics;
 using System.IO.Pipes;
 using System.Security.AccessControl;
 using System.Security.Principal;
 using System.Text;
 using System.Text.Json;
-using DriverAI.Core.Ipc;
-using DriverAI.Core.Security;
-using DriverAI.Core.Interfaces;
+using OperationProgress = DriverAI.Core.Ipc.OperationProgress;
+using IpcServerMessage = DriverAI.Core.Ipc.IpcServerMessage;
 
 namespace DriverAI.Elevated;
 
@@ -15,15 +19,26 @@ public sealed class PipeServer
     private readonly string _pipeName;
     private readonly PathSecurityValidator _pathValidator;
     private readonly IRestorePointService _restorePointService;
+    private readonly WuaUpdateService _wuaUpdateService;
+    private readonly CatalogUpdateService _catalogUpdateService = new();
+
+    public PipeServer(string pipeName, PathSecurityValidator pathValidator)
+     : this(pipeName, pathValidator, new WmiRestorePointService(), null, null)
+    {
+    }
 
     public PipeServer(
         string pipeName,
         PathSecurityValidator pathValidator,
-        IRestorePointService restorePointService)
+        WmiRestorePointService restorePointService,
+        WuaUpdateService? wuaUpdateService = null,
+        CatalogUpdateService? catalogUpdateService = null)
     {
         _pipeName = pipeName;
         _pathValidator = pathValidator;
         _restorePointService = restorePointService;
+        _wuaUpdateService = wuaUpdateService ?? new WuaUpdateService();
+        _catalogUpdateService = catalogUpdateService ?? new CatalogUpdateService();
     }
 
     public async Task RunAsync(CancellationToken ct)
@@ -141,6 +156,9 @@ public sealed class PipeServer
 
             ElevatedCommandType.CreateRestorePoint => CreateRestorePointAsync(request, ct),
             ElevatedCommandType.RemovePrinterDriver => RemovePrinterDriverAsync(request, progress, ct),
+            ElevatedCommandType.SearchDriverUpdates => SearchDriverUpdatesAsync(request, progress, ct),
+            ElevatedCommandType.InstallCatalogUpdate => InstallCatalogUpdateAsync(request, progress, ct),
+            ElevatedCommandType.InstallDriverUpdate => InstallDriverUpdateAsync(request, progress, ct),
 
             ElevatedCommandType.Shutdown => Task.FromResult(
                 new ElevatedResponse(request.RequestId, true, "Shutting down")),
@@ -322,5 +340,50 @@ public sealed class PipeServer
 
         var message = string.IsNullOrWhiteSpace(error) ? output.Trim() : error.Trim();
         return new ElevatedResponse(request.RequestId, process.ExitCode == 0, message, process.ExitCode);
+    }
+
+
+    private async Task<ElevatedResponse> SearchDriverUpdatesAsync(
+        ElevatedRequest request,
+        IProgress<OperationProgress> progress,
+        CancellationToken ct)
+    {
+        var updates = await _wuaUpdateService.SearchUpdatesAsync(progress, ct);
+        var json = JsonSerializer.Serialize(updates);
+        return new ElevatedResponse(request.RequestId, true, json, 0);
+    }
+
+    private async Task<ElevatedResponse> InstallDriverUpdateAsync(
+        ElevatedRequest request,
+        IProgress<OperationProgress> progress,
+        CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(request.TargetPath))
+            return new ElevatedResponse(request.RequestId, false, "Missing update payload.", -1);
+
+        var update = JsonSerializer.Deserialize<DriverUpdateInfo>(request.TargetPath);
+        if (update is null)
+            return new ElevatedResponse(request.RequestId, false, "Invalid update payload.", -1);
+
+        var result = await _wuaUpdateService.InstallUpdateAsync(update, progress, ct);
+        var json = JsonSerializer.Serialize(result);
+        return new ElevatedResponse(request.RequestId, result.Success, json, result.Success ? 0 : -1);
+    }
+
+    private async Task<ElevatedResponse> InstallCatalogUpdateAsync(
+        ElevatedRequest request,
+        IProgress<OperationProgress> progress,
+        CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(request.TargetPath))
+            return new ElevatedResponse(request.RequestId, false, "Missing update payload.", -1);
+
+        var update = JsonSerializer.Deserialize<DriverUpdateInfo>(request.TargetPath);
+        if (update is null)
+            return new ElevatedResponse(request.RequestId, false, "Invalid update payload.", -1);
+
+        var result = await _catalogUpdateService.InstallFromCatalogAsync(update, progress, ct);
+        var json = JsonSerializer.Serialize(result);
+        return new ElevatedResponse(request.RequestId, result.Success, json, result.Success ? 0 : -1);
     }
 }

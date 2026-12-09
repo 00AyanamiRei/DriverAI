@@ -22,6 +22,11 @@ public sealed class MainViewModelTests
         var pipeline = new DriverRemovalPipeline(backupService, restorePointService, historyService, ipcClient);
         var history = new HistoryViewModel(historyService, pipeline);
         var confirmationService = new FakeConfirmationService();
+        var updates = new UpdatesViewModel(
+                      new ElevatedDriverUpdateService(ipcClient),
+                      new JsonIgnoreListService(),
+                      restorePointService,
+                      confirmationService);
 
         return new MainViewModel(
             scanner,
@@ -31,7 +36,8 @@ public sealed class MainViewModelTests
             NullLogger<MainViewModel>.Instance,
             backupService,
             pipeline,
-            confirmationService);
+            confirmationService,
+            updates);
     }
 
     private static List<DriverInfo> CreateSampleDrivers() =>

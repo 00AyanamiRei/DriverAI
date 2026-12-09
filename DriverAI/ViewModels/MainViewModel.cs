@@ -62,6 +62,7 @@ public partial class MainViewModel : ViewModelBase
     public IReadOnlyList<AgeFilterOption> AgeOptions { get; }
     public BackupsViewModel Backups { get; }
     public HistoryViewModel History { get; }
+    public UpdatesViewModel Updates { get; }
 
     public MainViewModel(
          IDriverScanner scanner,
@@ -71,7 +72,8 @@ public partial class MainViewModel : ViewModelBase
          ILogger<MainViewModel> logger,
          IBackupService backupService,
          DriverRemovalPipeline pipeline,
-         IConfirmationService confirmationService)
+         IConfirmationService confirmationService,
+         UpdatesViewModel updates)
     {
         _scanner = scanner;
         _ipcClient = ipcClient;
@@ -81,6 +83,7 @@ public partial class MainViewModel : ViewModelBase
         _backupService = backupService;
         _pipeline = pipeline;
         _confirmationService = confirmationService;
+        Updates = updates;
 
         CategoryOptions =
         [

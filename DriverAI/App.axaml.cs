@@ -96,6 +96,10 @@ public partial class App : Application
         services.AddSingleton<DriverRemovalPipeline>();
         services.AddSingleton<HistoryViewModel>();
 
+        services.AddSingleton<IDriverUpdateService, ElevatedDriverUpdateService>();
+        services.AddSingleton<IIgnoreListService, JsonIgnoreListService>();
+        services.AddSingleton<UpdatesViewModel>();
+
         // ViewModels
         services.AddTransient<MainViewModel>();
         services.AddTransient<BackupsViewModel>();

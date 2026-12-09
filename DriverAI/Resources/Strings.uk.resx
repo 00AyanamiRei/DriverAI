@@ -159,6 +159,12 @@
   <data name="ButtonDelete" xml:space="preserve">
     <value>Видалити</value>
   </data>
+  <data name="ButtonIgnoreUpdate" xml:space="preserve">
+    <value>Ігнорувати</value>
+  </data>
+  <data name="ButtonInstallUpdate" xml:space="preserve">
+    <value>Встановити</value>
+  </data>
   <data name="ButtonRefresh" xml:space="preserve">
     <value>Оновити</value>
   </data>
@@ -167,6 +173,12 @@
   </data>
   <data name="ButtonRollback" xml:space="preserve">
     <value>Відкотити</value>
+  </data>
+  <data name="ButtonSearchUpdates" xml:space="preserve">
+    <value>Пошук оновлень</value>
+  </data>
+  <data name="ButtonUpdateAll" xml:space="preserve">
+    <value>Оновити все</value>
   </data>
   <data name="ConfirmContinueWithoutRestorePoint" xml:space="preserve">
     <value>{0}
@@ -264,8 +276,17 @@ INF: {1}
   <data name="StatusBackupNotFound" xml:space="preserve">
     <value>Резервну копію для цієї операції не знайдено.</value>
   </data>
+  <data name="StatusBatchUpdateDone" xml:space="preserve">
+    <value>Оновлено {0} з {1} драйверів.</value>
+  </data>
+  <data name="StatusBatchUpdateDoneReboot" xml:space="preserve">
+    <value>Оновлено {0} з {1} драйверів. Потрібне перезавантаження.</value>
+  </data>
   <data name="StatusCancelled" xml:space="preserve">
     <value>Сканування скасовано.</value>
+  </data>
+  <data name="StatusCreatingBatchRestorePoint" xml:space="preserve">
+    <value>Створення пакетної точки відновлення...</value>
   </data>
   <data name="StatusDriverRemoved" xml:space="preserve">
     <value>Драйвер {0} видалено.</value>
@@ -291,6 +312,24 @@ INF: {1}
   <data name="StatusScanning" xml:space="preserve">
     <value>Сканування драйверів системи...</value>
   </data>
+  <data name="StatusSearchingUpdates" xml:space="preserve">
+    <value>Пошук оновлень драйверів...</value>
+  </data>
+  <data name="StatusUpdateFailed" xml:space="preserve">
+    <value>Помилка оновлення: {0}</value>
+  </data>
+  <data name="StatusUpdateIgnored" xml:space="preserve">
+    <value>Приховано {0}.</value>
+  </data>
+  <data name="StatusUpdateInstalled" xml:space="preserve">
+    <value>Встановлено {0}.</value>
+  </data>
+  <data name="StatusUpdateInstalledReboot" xml:space="preserve">
+    <value>Встановлено {0}. Потрібне перезавантаження.</value>
+  </data>
+  <data name="StatusUpdatesFound" xml:space="preserve">
+    <value>Знайдено оновлень: {0}.</value>
+  </data>
   <data name="TabBackups" xml:space="preserve">
     <value>Бекапи</value>
   </data>
@@ -299,5 +338,8 @@ INF: {1}
   </data>
   <data name="TabHistory" xml:space="preserve">
     <value>Історія</value>
+  </data>
+  <data name="TabUpdates" xml:space="preserve">
+    <value>Оновлення</value>
   </data>
 </root>

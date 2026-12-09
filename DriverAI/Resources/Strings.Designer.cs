@@ -187,6 +187,24 @@ namespace DriverAI.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Ignore.
+        /// </summary>
+        public static string ButtonIgnoreUpdate {
+            get {
+                return ResourceManager.GetString("ButtonIgnoreUpdate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Install.
+        /// </summary>
+        public static string ButtonInstallUpdate {
+            get {
+                return ResourceManager.GetString("ButtonInstallUpdate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Refresh.
         /// </summary>
         public static string ButtonRefresh {
@@ -210,6 +228,24 @@ namespace DriverAI.Resources {
         public static string ButtonRollback {
             get {
                 return ResourceManager.GetString("ButtonRollback", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Check for Updates.
+        /// </summary>
+        public static string ButtonSearchUpdates {
+            get {
+                return ResourceManager.GetString("ButtonSearchUpdates", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Update All.
+        /// </summary>
+        public static string ButtonUpdateAll {
+            get {
+                return ResourceManager.GetString("ButtonUpdateAll", resourceCulture);
             }
         }
         
@@ -490,11 +526,38 @@ namespace DriverAI.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Updated {0} of {1} drivers..
+        /// </summary>
+        public static string StatusBatchUpdateDone {
+            get {
+                return ResourceManager.GetString("StatusBatchUpdateDone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Updated {0} of {1} drivers. Reboot required..
+        /// </summary>
+        public static string StatusBatchUpdateDoneReboot {
+            get {
+                return ResourceManager.GetString("StatusBatchUpdateDoneReboot", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Scan cancelled..
         /// </summary>
         public static string StatusCancelled {
             get {
                 return ResourceManager.GetString("StatusCancelled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Creating batch restore point....
+        /// </summary>
+        public static string StatusCreatingBatchRestorePoint {
+            get {
+                return ResourceManager.GetString("StatusCreatingBatchRestorePoint", resourceCulture);
             }
         }
         
@@ -571,6 +634,60 @@ namespace DriverAI.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Searching for driver updates....
+        /// </summary>
+        public static string StatusSearchingUpdates {
+            get {
+                return ResourceManager.GetString("StatusSearchingUpdates", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Update failed: {0}.
+        /// </summary>
+        public static string StatusUpdateFailed {
+            get {
+                return ResourceManager.GetString("StatusUpdateFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ignored {0}..
+        /// </summary>
+        public static string StatusUpdateIgnored {
+            get {
+                return ResourceManager.GetString("StatusUpdateIgnored", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Installed {0}..
+        /// </summary>
+        public static string StatusUpdateInstalled {
+            get {
+                return ResourceManager.GetString("StatusUpdateInstalled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Installed {0}. Reboot required..
+        /// </summary>
+        public static string StatusUpdateInstalledReboot {
+            get {
+                return ResourceManager.GetString("StatusUpdateInstalledReboot", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Found {0} driver update(s)..
+        /// </summary>
+        public static string StatusUpdatesFound {
+            get {
+                return ResourceManager.GetString("StatusUpdatesFound", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Backups.
         /// </summary>
         public static string TabBackups {
@@ -594,6 +711,15 @@ namespace DriverAI.Resources {
         public static string TabHistory {
             get {
                 return ResourceManager.GetString("TabHistory", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Updates.
+        /// </summary>
+        public static string TabUpdates {
+            get {
+                return ResourceManager.GetString("TabUpdates", resourceCulture);
             }
         }
     }

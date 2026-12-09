@@ -159,6 +159,12 @@
   <data name="ButtonDelete" xml:space="preserve">
     <value>Delete</value>
   </data>
+  <data name="ButtonIgnoreUpdate" xml:space="preserve">
+    <value>Ignore</value>
+  </data>
+  <data name="ButtonInstallUpdate" xml:space="preserve">
+    <value>Install</value>
+  </data>
   <data name="ButtonRefresh" xml:space="preserve">
     <value>Refresh</value>
   </data>
@@ -167,6 +173,12 @@
   </data>
   <data name="ButtonRollback" xml:space="preserve">
     <value>Rollback</value>
+  </data>
+  <data name="ButtonSearchUpdates" xml:space="preserve">
+    <value>Check for Updates</value>
+  </data>
+  <data name="ButtonUpdateAll" xml:space="preserve">
+    <value>Update All</value>
   </data>
   <data name="ConfirmContinueWithoutRestorePoint" xml:space="preserve">
     <value>{0}
@@ -264,8 +276,17 @@ Proceed with driver removal?</value>
   <data name="StatusBackupNotFound" xml:space="preserve">
     <value>Backup for this operation was not found.</value>
   </data>
+  <data name="StatusBatchUpdateDone" xml:space="preserve">
+    <value>Updated {0} of {1} drivers.</value>
+  </data>
+  <data name="StatusBatchUpdateDoneReboot" xml:space="preserve">
+    <value>Updated {0} of {1} drivers. Reboot required.</value>
+  </data>
   <data name="StatusCancelled" xml:space="preserve">
     <value>Scan cancelled.</value>
+  </data>
+  <data name="StatusCreatingBatchRestorePoint" xml:space="preserve">
+    <value>Creating batch restore point...</value>
   </data>
   <data name="StatusDriverRemoved" xml:space="preserve">
     <value>Driver {0} removed.</value>
@@ -291,6 +312,24 @@ Proceed with driver removal?</value>
   <data name="StatusScanning" xml:space="preserve">
     <value>Scanning system drivers...</value>
   </data>
+  <data name="StatusSearchingUpdates" xml:space="preserve">
+    <value>Searching for driver updates...</value>
+  </data>
+  <data name="StatusUpdateFailed" xml:space="preserve">
+    <value>Update failed: {0}</value>
+  </data>
+  <data name="StatusUpdateIgnored" xml:space="preserve">
+    <value>Ignored {0}.</value>
+  </data>
+  <data name="StatusUpdateInstalled" xml:space="preserve">
+    <value>Installed {0}.</value>
+  </data>
+  <data name="StatusUpdateInstalledReboot" xml:space="preserve">
+    <value>Installed {0}. Reboot required.</value>
+  </data>
+  <data name="StatusUpdatesFound" xml:space="preserve">
+    <value>Found {0} driver update(s).</value>
+  </data>
   <data name="TabBackups" xml:space="preserve">
     <value>Backups</value>
   </data>
@@ -299,5 +338,8 @@ Proceed with driver removal?</value>
   </data>
   <data name="TabHistory" xml:space="preserve">
     <value>History</value>
+  </data>
+  <data name="TabUpdates" xml:space="preserve">
+    <value>Updates</value>
   </data>
 </root>

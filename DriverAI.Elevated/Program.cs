@@ -31,7 +31,10 @@ var services = new ServiceCollection();
 services.AddLogging(builder => builder.AddSerilog(Log.Logger, dispose: true));
 services.AddSingleton<IFileSecurityReader>(fileReader);
 services.AddSingleton(validator);
-services.AddSingleton(sp => new PipeServer(pipeName, sp.GetRequiredService<PathSecurityValidator>(), new WmiRestorePointService()));
+services.AddSingleton(sp => new PipeServer(
+    pipeName,
+    sp.GetRequiredService<PathSecurityValidator>(),
+    new WmiRestorePointService()));
 
 await using var provider = services.BuildServiceProvider();
 var logger = provider.GetRequiredService<ILogger<Program>>();
