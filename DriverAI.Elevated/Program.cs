@@ -1,6 +1,7 @@
 ﻿using DriverAI.Core.Interfaces;
 using DriverAI.Core.Security;
 using DriverAI.Elevated;
+using DriverAI.Elevated.Services;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Serilog;
@@ -30,7 +31,7 @@ var services = new ServiceCollection();
 services.AddLogging(builder => builder.AddSerilog(Log.Logger, dispose: true));
 services.AddSingleton<IFileSecurityReader>(fileReader);
 services.AddSingleton(validator);
-services.AddSingleton(sp => new PipeServer(pipeName, sp.GetRequiredService<PathSecurityValidator>()));
+services.AddSingleton(sp => new PipeServer(pipeName, sp.GetRequiredService<PathSecurityValidator>(), new WmiRestorePointService()));
 
 await using var provider = services.BuildServiceProvider();
 var logger = provider.GetRequiredService<ILogger<Program>>();

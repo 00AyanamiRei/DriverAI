@@ -150,6 +150,12 @@
   <data name="ButtonBackupAll" xml:space="preserve">
     <value>Backup All (3rd-party)</value>
   </data>
+  <data name="ButtonCancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="ButtonContinue" xml:space="preserve">
+    <value>Continue</value>
+  </data>
   <data name="ButtonDelete" xml:space="preserve">
     <value>Delete</value>
   </data>
@@ -158,6 +164,30 @@
   </data>
   <data name="ButtonRestore" xml:space="preserve">
     <value>Restore</value>
+  </data>
+  <data name="ButtonRollback" xml:space="preserve">
+    <value>Rollback</value>
+  </data>
+  <data name="ConfirmContinueWithoutRestorePoint" xml:space="preserve">
+    <value>{0}
+A local driver backup has already been created. Do you want to continue removing the driver without a System Restore Point?</value>
+  </data>
+  <data name="ConfirmRemovalButton" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="ConfirmRemovalMessage" xml:space="preserve">
+    <value>Device: {0}
+INF: {1}
+Affected:
+{2}
+A pre-removal backup and a Windows System Restore Point will be created before removal.
+Proceed with driver removal?</value>
+  </data>
+  <data name="ConfirmRemovalTitle" xml:space="preserve">
+    <value>Confirm Driver Removal (Dry-Run)</value>
+  </data>
+  <data name="ConfirmRestorePointTitle" xml:space="preserve">
+    <value>Restore Point Unavailable</value>
   </data>
   <data name="FilterAllCategories" xml:space="preserve">
     <value>All categories</value>
@@ -210,6 +240,12 @@
   <data name="RemoveHintPrinter" xml:space="preserve">
     <value>Printer drivers are managed by Print Spooler and cannot be removed here.</value>
   </data>
+  <data name="RestorePointDisabledMessage" xml:space="preserve">
+    <value>System Protection is currently disabled on this drive.</value>
+  </data>
+  <data name="RestorePointLimitMessage" xml:space="preserve">
+    <value>Windows allows creating only one System Restore Point every 24 hours.</value>
+  </data>
   <data name="ScanButton" xml:space="preserve">
     <value>Scan Drivers</value>
   </data>
@@ -224,6 +260,9 @@
   </data>
   <data name="StatusBackupCreated" xml:space="preserve">
     <value>Backup created: {0}</value>
+  </data>
+  <data name="StatusBackupNotFound" xml:space="preserve">
+    <value>Backup for this operation was not found.</value>
   </data>
   <data name="StatusCancelled" xml:space="preserve">
     <value>Scan cancelled.</value>
@@ -246,6 +285,9 @@
   <data name="StatusRemovingDriver" xml:space="preserve">
     <value>Removing {0}...</value>
   </data>
+  <data name="StatusRolledBack" xml:space="preserve">
+    <value>Rolled back {0}.</value>
+  </data>
   <data name="StatusScanning" xml:space="preserve">
     <value>Scanning system drivers...</value>
   </data>
@@ -254,5 +296,8 @@
   </data>
   <data name="TabDrivers" xml:space="preserve">
     <value>Drivers</value>
+  </data>
+  <data name="TabHistory" xml:space="preserve">
+    <value>History</value>
   </data>
 </root>

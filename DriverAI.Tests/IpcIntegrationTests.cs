@@ -5,7 +5,7 @@ using DriverAI.Core.Interfaces;
 using DriverAI.Core.Ipc;
 using DriverAI.Core.Security;
 using DriverAI.Elevated;
-using Xunit;
+using DriverAI.Elevated.Services;
 
 namespace DriverAI.Tests;
 
@@ -17,9 +17,9 @@ public sealed class IpcIntegrationTests
     {
         var pipeName = $"DriverAI_Test_{Guid.NewGuid():N}";
         var validator = new PathSecurityValidator(new FakeSafeFileReader());
-        var server = new PipeServer(pipeName, validator);
+        var server = new PipeServer(pipeName, validator, new WmiRestorePointService());
 
-        using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+        using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));   
         var serverTask = server.RunAsync(cts.Token);
 
         await using var client = new NamedPipeClientStream(".", pipeName, PipeDirection.InOut, PipeOptions.Asynchronous);
@@ -63,7 +63,7 @@ public sealed class IpcIntegrationTests
     {
         var pipeName = $"DriverAI_Test_{Guid.NewGuid():N}";
         var validator = new PathSecurityValidator(new FakeSafeFileReader(reparsePoint: @"C:\Drivers\evil.inf"));
-        var server = new PipeServer(pipeName, validator);
+        var server = new PipeServer(pipeName, validator, new WmiRestorePointService());
 
         using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
         var serverTask = server.RunAsync(cts.Token);

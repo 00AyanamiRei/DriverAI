@@ -160,6 +160,24 @@ namespace DriverAI.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Cancel.
+        /// </summary>
+        public static string ButtonCancel {
+            get {
+                return ResourceManager.GetString("ButtonCancel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Continue.
+        /// </summary>
+        public static string ButtonContinue {
+            get {
+                return ResourceManager.GetString("ButtonContinue", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Delete.
         /// </summary>
         public static string ButtonDelete {
@@ -183,6 +201,66 @@ namespace DriverAI.Resources {
         public static string ButtonRestore {
             get {
                 return ResourceManager.GetString("ButtonRestore", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Rollback.
+        /// </summary>
+        public static string ButtonRollback {
+            get {
+                return ResourceManager.GetString("ButtonRollback", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}
+        ///A local driver backup has already been created. Do you want to continue removing the driver without a System Restore Point?.
+        /// </summary>
+        public static string ConfirmContinueWithoutRestorePoint {
+            get {
+                return ResourceManager.GetString("ConfirmContinueWithoutRestorePoint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remove.
+        /// </summary>
+        public static string ConfirmRemovalButton {
+            get {
+                return ResourceManager.GetString("ConfirmRemovalButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Device: {0}
+        ///INF: {1}
+        ///Affected:
+        ///{2}
+        ///A pre-removal backup and a Windows System Restore Point will be created before removal.
+        ///Proceed with driver removal?.
+        /// </summary>
+        public static string ConfirmRemovalMessage {
+            get {
+                return ResourceManager.GetString("ConfirmRemovalMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Confirm Driver Removal (Dry-Run).
+        /// </summary>
+        public static string ConfirmRemovalTitle {
+            get {
+                return ResourceManager.GetString("ConfirmRemovalTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Restore Point Unavailable.
+        /// </summary>
+        public static string ConfirmRestorePointTitle {
+            get {
+                return ResourceManager.GetString("ConfirmRestorePointTitle", resourceCulture);
             }
         }
         
@@ -340,6 +418,24 @@ namespace DriverAI.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to System Protection is currently disabled on this drive..
+        /// </summary>
+        public static string RestorePointDisabledMessage {
+            get {
+                return ResourceManager.GetString("RestorePointDisabledMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Windows allows creating only one System Restore Point every 24 hours..
+        /// </summary>
+        public static string RestorePointLimitMessage {
+            get {
+                return ResourceManager.GetString("RestorePointLimitMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Scan Drivers.
         /// </summary>
         public static string ScanButton {
@@ -381,6 +477,15 @@ namespace DriverAI.Resources {
         public static string StatusBackupCreated {
             get {
                 return ResourceManager.GetString("StatusBackupCreated", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Backup for this operation was not found..
+        /// </summary>
+        public static string StatusBackupNotFound {
+            get {
+                return ResourceManager.GetString("StatusBackupNotFound", resourceCulture);
             }
         }
         
@@ -448,6 +553,15 @@ namespace DriverAI.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Rolled back {0}..
+        /// </summary>
+        public static string StatusRolledBack {
+            get {
+                return ResourceManager.GetString("StatusRolledBack", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Scanning system drivers....
         /// </summary>
         public static string StatusScanning {
@@ -471,6 +585,15 @@ namespace DriverAI.Resources {
         public static string TabDrivers {
             get {
                 return ResourceManager.GetString("TabDrivers", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to History.
+        /// </summary>
+        public static string TabHistory {
+            get {
+                return ResourceManager.GetString("TabHistory", resourceCulture);
             }
         }
     }

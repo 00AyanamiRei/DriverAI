@@ -11,6 +11,7 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using DriverAI.Core.Services;
 using OperationProgress = DriverAI.Core.Ipc.OperationProgress;
 
 namespace DriverAI.ViewModels;
@@ -20,6 +21,8 @@ public sealed record AgeFilterOption(int? Years, string Label);
 
 public partial class MainViewModel : ViewModelBase
 {
+    private readonly DriverRemovalPipeline _pipeline;
+    private readonly IConfirmationService _confirmationService;
     private readonly IBackupService _backupService;
     private readonly IDriverScanner _scanner;
     private readonly ElevatedIpcClient _ipcClient;
@@ -58,14 +61,26 @@ public partial class MainViewModel : ViewModelBase
     public IReadOnlyList<CategoryFilterOption> CategoryOptions { get; }
     public IReadOnlyList<AgeFilterOption> AgeOptions { get; }
     public BackupsViewModel Backups { get; }
+    public HistoryViewModel History { get; }
 
-    public MainViewModel(IDriverScanner scanner, ElevatedIpcClient ipcClient, BackupsViewModel backups, ILogger<MainViewModel> logger, IBackupService backupService)
+    public MainViewModel(
+         IDriverScanner scanner,
+         ElevatedIpcClient ipcClient,
+         BackupsViewModel backups,
+         HistoryViewModel history,
+         ILogger<MainViewModel> logger,
+         IBackupService backupService,
+         DriverRemovalPipeline pipeline,
+         IConfirmationService confirmationService)
     {
         _scanner = scanner;
         _ipcClient = ipcClient;
         Backups = backups;
+        History = history;
         _logger = logger;
         _backupService = backupService;
+        _pipeline = pipeline;
+        _confirmationService = confirmationService;
 
         CategoryOptions =
         [
@@ -166,9 +181,6 @@ public partial class MainViewModel : ViewModelBase
             if (SelectedDriver is null)
                 return null;
 
-            if (SelectedDriver.IsPrinterDriver)
-                return Strings.RemoveHintPrinter;
-
             if (string.IsNullOrWhiteSpace(SelectedDriver.InfName))
                 return Strings.RemoveHintNoInf;
 
@@ -192,35 +204,52 @@ public partial class MainViewModel : ViewModelBase
     [RelayCommand(CanExecute = nameof(CanRemoveSelectedDriver))]
     private async Task RemoveSelectedDriverAsync(CancellationToken ct)
     {
-        if (SelectedDriver?.InfName is not { Length: > 0 } infName)
+        if (SelectedDriver is null)
             return;
 
         try
         {
-            StatusText = string.Format(Strings.StatusRemovingDriver, infName);
-
-            if (!_ipcClient.IsConnected)
-                await _ipcClient.ConnectAsync(ct);
-
-            var response = await _ipcClient.SendAsync(
-                ElevatedCommandType.RemoveDriver,
-                infName: infName,
-                ct: ct);
-
-            if (response.Success)
+            var dryRun = _pipeline.PrepareDryRun(SelectedDriver);
+            if (!dryRun.CanRemove)
             {
-                StatusText = string.Format(Strings.StatusDriverRemoved, infName);
+                StatusText = dryRun.BlockReason ?? Strings.StatusRemoveFailed;
+                return;
+            }
+
+            if (!await _confirmationService.ConfirmRemovalDryRunAsync(dryRun))
+                return;
+
+            var progress = new Progress<OperationProgress>(p => StatusText = p.Message ?? StatusText);
+            var result = await _pipeline.ExecuteRemovalAsync(SelectedDriver, RestorePointPolicy.Require, progress, ct);
+
+            if (result.Status == DriverOperationStatus.RequiresUserDecision &&
+                result.RestorePointStatus is { } rpStatus)
+            {
+                if (!await _confirmationService.ConfirmContinueWithoutRestorePointAsync(rpStatus))
+                {
+                    StatusText = Strings.StatusCancelled;
+                    return;
+                }
+
+                result = await _pipeline.ExecuteRemovalAsync(SelectedDriver, RestorePointPolicy.ContinueWithout, progress, ct);
+            }
+
+            if (result.Status == DriverOperationStatus.Succeeded)
+            {
+                StatusText = string.Format(Strings.StatusDriverRemoved, SelectedDriver.InfName);
+                await History.LoadHistoryAsync(ct);
+                await Backups.LoadBackupsAsync();
                 await ScanAsync(ct);
             }
             else
             {
-                StatusText = string.Format(Strings.StatusRemoveFailed, response.Message);
+                StatusText = string.Format(Strings.StatusRemoveFailed, result.Message);
             }
         }
         catch (Exception ex)
         {
             StatusText = string.Format(Strings.StatusError, ex.Message);
-            _logger.LogError(ex, "Failed to remove driver {InfName}.", infName);
+            _logger.LogError(ex, "Failed to remove driver {InfName}.", SelectedDriver.InfName);
         }
     }
 

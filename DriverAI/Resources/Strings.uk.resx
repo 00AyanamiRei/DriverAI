@@ -150,6 +150,12 @@
   <data name="ButtonBackupAll" xml:space="preserve">
     <value>Бекап усіх сторонніх</value>
   </data>
+  <data name="ButtonCancel" xml:space="preserve">
+    <value>Скасувати</value>
+  </data>
+  <data name="ButtonContinue" xml:space="preserve">
+    <value>Продовжити</value>
+  </data>
   <data name="ButtonDelete" xml:space="preserve">
     <value>Видалити</value>
   </data>
@@ -158,6 +164,30 @@
   </data>
   <data name="ButtonRestore" xml:space="preserve">
     <value>Відновити</value>
+  </data>
+  <data name="ButtonRollback" xml:space="preserve">
+    <value>Відкотити</value>
+  </data>
+  <data name="ConfirmContinueWithoutRestorePoint" xml:space="preserve">
+    <value>{0}
+Локальну резервну копію вже створено. Продовжити видалення драйвера без точки відновлення?</value>
+  </data>
+  <data name="ConfirmRemovalButton" xml:space="preserve">
+    <value>Видалити</value>
+  </data>
+  <data name="ConfirmRemovalMessage" xml:space="preserve">
+    <value>Пристрій: {0}
+INF: {1}
+Буде зачеплено:
+{2}
+Перед видаленням буде створено резервну копію та точку відновлення Windows.
+Продовжити видалення драйвера?</value>
+  </data>
+  <data name="ConfirmRemovalTitle" xml:space="preserve">
+    <value>Підтвердження видалення (Dry-Run)</value>
+  </data>
+  <data name="ConfirmRestorePointTitle" xml:space="preserve">
+    <value>Точка відновлення недоступна</value>
   </data>
   <data name="FilterAllCategories" xml:space="preserve">
     <value>Усі категорії</value>
@@ -210,6 +240,12 @@
   <data name="RemoveHintPrinter" xml:space="preserve">
     <value>Драйвери принтерів керуються службою друку і не видаляються тут.</value>
   </data>
+  <data name="RestorePointDisabledMessage" xml:space="preserve">
+    <value>Захист системи на цьому диску зараз вимкнено.</value>
+  </data>
+  <data name="RestorePointLimitMessage" xml:space="preserve">
+    <value>Windows дозволяє створювати лише одну точку відновлення раз на 24 години.</value>
+  </data>
   <data name="ScanButton" xml:space="preserve">
     <value>Сканувати драйвери</value>
   </data>
@@ -224,6 +260,9 @@
   </data>
   <data name="StatusBackupCreated" xml:space="preserve">
     <value>Бекап створено: {0}</value>
+  </data>
+  <data name="StatusBackupNotFound" xml:space="preserve">
+    <value>Резервну копію для цієї операції не знайдено.</value>
   </data>
   <data name="StatusCancelled" xml:space="preserve">
     <value>Сканування скасовано.</value>
@@ -246,6 +285,9 @@
   <data name="StatusRemovingDriver" xml:space="preserve">
     <value>Видалення {0}...</value>
   </data>
+  <data name="StatusRolledBack" xml:space="preserve">
+    <value>Відкочено {0}.</value>
+  </data>
   <data name="StatusScanning" xml:space="preserve">
     <value>Сканування драйверів системи...</value>
   </data>
@@ -254,5 +296,8 @@
   </data>
   <data name="TabDrivers" xml:space="preserve">
     <value>Драйвери</value>
+  </data>
+  <data name="TabHistory" xml:space="preserve">
+    <value>Історія</value>
   </data>
 </root>

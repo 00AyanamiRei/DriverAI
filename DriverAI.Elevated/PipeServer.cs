@@ -6,6 +6,7 @@ using System.Text;
 using System.Text.Json;
 using DriverAI.Core.Ipc;
 using DriverAI.Core.Security;
+using DriverAI.Core.Interfaces;
 
 namespace DriverAI.Elevated;
 
@@ -13,11 +14,16 @@ public sealed class PipeServer
 {
     private readonly string _pipeName;
     private readonly PathSecurityValidator _pathValidator;
+    private readonly IRestorePointService _restorePointService;
 
-    public PipeServer(string pipeName, PathSecurityValidator pathValidator)
+    public PipeServer(
+        string pipeName,
+        PathSecurityValidator pathValidator,
+        IRestorePointService restorePointService)
     {
         _pipeName = pipeName;
         _pathValidator = pathValidator;
+        _restorePointService = restorePointService;
     }
 
     public async Task RunAsync(CancellationToken ct)
@@ -133,11 +139,16 @@ public sealed class PipeServer
 
             ElevatedCommandType.InstallDriver => InstallDriverAsync(request, progress, ct),
 
+            ElevatedCommandType.CreateRestorePoint => CreateRestorePointAsync(request, ct),
+            ElevatedCommandType.RemovePrinterDriver => RemovePrinterDriverAsync(request, progress, ct),
+
             ElevatedCommandType.Shutdown => Task.FromResult(
                 new ElevatedResponse(request.RequestId, true, "Shutting down")),
 
             _ => Task.FromResult(
-                new ElevatedResponse(request.RequestId, false, "Unsupported command", -1))
+                new ElevatedResponse(request.RequestId, false, "Unsupported command", -1)),
+
+
         };
     }
 
@@ -254,5 +265,62 @@ public sealed class PipeServer
 
         var message = string.IsNullOrWhiteSpace(error) ? output.Trim() : $"{output.Trim()}\n{error.Trim()}".Trim();
         return new ElevatedResponse(requestId, process.ExitCode == 0, message, process.ExitCode);
+    }
+
+    private async Task<ElevatedResponse> CreateRestorePointAsync(
+        ElevatedRequest request,
+        CancellationToken ct)
+    {
+        var description = string.IsNullOrWhiteSpace(request.TargetPath)
+            ? "DriverAI Safety Restore Point"
+            : request.TargetPath.Trim();
+
+        var status = await _restorePointService.CreateRestorePointAsync(description, ct);
+        var success = status == RestorePointStatus.Created;
+
+        return new ElevatedResponse(
+            request.RequestId,
+            success,
+            status.ToString(),
+            success ? 0 : -1);
+    }
+
+    private static async Task<ElevatedResponse> RemovePrinterDriverAsync(
+        ElevatedRequest request,
+        IProgress<OperationProgress> progress,
+        CancellationToken ct)
+    {
+        var driverName = request.TargetPath?.Trim();
+        if (string.IsNullOrWhiteSpace(driverName) ||
+            driverName.IndexOfAny(['"', '\'', ';', '&', '|', '`', '$', '\r', '\n']) >= 0)
+        {
+            return new ElevatedResponse(request.RequestId, false, "Invalid printer driver name.", -1);
+        }
+
+        progress.Report(new OperationProgress(20, $"Removing printer driver '{driverName}'...", IsIndeterminate: true));
+
+        using var process = new Process
+        {
+            StartInfo = new ProcessStartInfo
+            {
+                FileName = "powershell.exe",
+                Arguments = $"-NoProfile -NonInteractive -Command \"Remove-PrinterDriver -Name '{driverName}' -ErrorAction Stop\"",
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                StandardOutputEncoding = Encoding.UTF8
+            }
+        };
+
+        process.Start();
+        var output = await process.StandardOutput.ReadToEndAsync(ct);
+        var error = await process.StandardError.ReadToEndAsync(ct);
+        await process.WaitForExitAsync(ct);
+
+        progress.Report(new OperationProgress(100, "Completed"));
+
+        var message = string.IsNullOrWhiteSpace(error) ? output.Trim() : error.Trim();
+        return new ElevatedResponse(request.RequestId, process.ExitCode == 0, message, process.ExitCode);
     }
 }

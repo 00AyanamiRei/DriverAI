@@ -16,7 +16,22 @@ public sealed class MainViewModelTests
         var ipcClient = new ElevatedIpcClient("DriverAI.Elevated.exe");
         var backupService = new BackupService(ipcClient);
         var backups = new BackupsViewModel(backupService);
-        return new MainViewModel(scanner, ipcClient, backups, NullLogger<MainViewModel>.Instance, backupService);
+
+        var restorePointService = new FakeRestorePointService();
+        var historyService = new FakeHistoryService();
+        var pipeline = new DriverRemovalPipeline(backupService, restorePointService, historyService, ipcClient);
+        var history = new HistoryViewModel(historyService, pipeline);
+        var confirmationService = new FakeConfirmationService();
+
+        return new MainViewModel(
+            scanner,
+            ipcClient,
+            backups,
+            history,
+            NullLogger<MainViewModel>.Instance,
+            backupService,
+            pipeline,
+            confirmationService);
     }
 
     private static List<DriverInfo> CreateSampleDrivers() =>
@@ -190,5 +205,32 @@ public sealed class MainViewModelTests
 
         public Task<IReadOnlyList<DriverInfo>> ScanAsync(CancellationToken ct = default) =>
             Task.FromResult(_drivers);
+    }
+
+    private sealed class FakeRestorePointService : IRestorePointService
+    {
+        public Task<RestorePointStatus> CreateRestorePointAsync(string description, CancellationToken ct = default)
+            => Task.FromResult(RestorePointStatus.Created);
+    }
+
+    private sealed class FakeHistoryService : IHistoryService
+    {
+        public Task<IReadOnlyList<DriverOperationRecord>> GetHistoryAsync(CancellationToken ct = default)
+            => Task.FromResult<IReadOnlyList<DriverOperationRecord>>([]);
+
+        public Task AddRecordAsync(DriverOperationRecord record, CancellationToken ct = default)
+            => Task.CompletedTask;
+
+        public Task MarkRolledBackAsync(string operationId, CancellationToken ct = default)
+            => Task.CompletedTask;
+    }
+
+    private sealed class FakeConfirmationService : IConfirmationService
+    {
+        public Task<bool> ConfirmRemovalDryRunAsync(RemovalDryRunResult dryRun)
+            => Task.FromResult(true);
+
+        public Task<bool> ConfirmContinueWithoutRestorePointAsync(RestorePointStatus status)
+            => Task.FromResult(true);
     }
 }

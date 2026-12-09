@@ -1,11 +1,12 @@
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
-using DriverAI.Services.Proxies;
 using DriverAI.Core.Interfaces;
 using DriverAI.Core.Ipc;
 using DriverAI.Core.Security;
 using DriverAI.Core.Services;
+using DriverAI.Services;
+using DriverAI.Services.Proxies;
 using DriverAI.ViewModels;
 using DriverAI.Views;
 using Microsoft.Extensions.DependencyInjection;
@@ -87,6 +88,13 @@ public partial class App : Application
         services.AddSingleton<IBackupService, ElevatedBackupProxy>();
         services.AddSingleton<ElevatedPnpUtilProxy>();
         services.AddSingleton<ElevatedRestorePointProxy>();
+
+        services.AddSingleton<IRestorePointService, ElevatedRestorePointProxy>();
+        services.AddSingleton<IHistoryService, JsonHistoryService>();
+        services.AddSingleton<IPrinterDependencyChecker, WmiPrinterDependencyChecker>();
+        services.AddSingleton<IConfirmationService, AvaloniaConfirmationService>();
+        services.AddSingleton<DriverRemovalPipeline>();
+        services.AddSingleton<HistoryViewModel>();
 
         // ViewModels
         services.AddTransient<MainViewModel>();
