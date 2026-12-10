@@ -98,14 +98,32 @@ public sealed class WuaUpdateService : IDriverUpdateService
             dynamic updatesToDownload = Activator.CreateInstance(collectionType)!;
             updatesToDownload.Add(targetUpdate);
 
-            // 1. Завантаження через IUpdateDownloader
-            progress?.Report(new OperationProgress(25, $"Downloading {update.Title}..."));
+            // 1. Завантаження через IUpdateDownloader з нативним колбеком прогресу
+            progress?.Report(new OperationProgress(10, $"Downloading {update.Title}..."));
             dynamic downloader = session.CreateUpdateDownloader();
             downloader.Updates = updatesToDownload;
 
-            dynamic downloadResult = downloader.Download();
+            using var downloadDone = new ManualResetEventSlim(false);
+            var progressCallback = new DownloadProgressCallback(percent =>
+            {
+                // Мапимо 0..100% завантаження у 10..60% загального прогресу
+                int mapped = 10 + (int)(percent * 0.5);
+                progress?.Report(new OperationProgress(mapped, $"Downloading {update.Title}... {percent}%"));
+            });
+            var completedCallback = new DownloadCompletedCallback(() => downloadDone.Set());
+
+            dynamic downloadJob = downloader.BeginDownload(progressCallback, completedCallback, null);
+            while (!downloadDone.Wait(200))
+            {
+                if (ct.IsCancellationRequested)
+                {
+                    downloadJob.RequestAbort();
+                    ct.ThrowIfCancellationRequested();
+                }
+            }
+
+            dynamic downloadResult = downloader.EndDownload(downloadJob);
             int dlCode = (int)downloadResult.ResultCode;
-            // 2 = Succeeded, 3 = SucceededWithErrors
             if (dlCode is not (2 or 3))
             {
                 return new UpdateInstallResult(update.UpdateId, false, false, $"Download failed with result code {dlCode}.");
@@ -152,5 +170,43 @@ public sealed class WuaUpdateService : IDriverUpdateService
             return val is DateTime dt ? new DateTimeOffset(dt) : null;
         }
         catch { return null; }
+    }
+
+    [ComImport, InterfaceType(ComInterfaceType.InterfaceIsIUnknown), Guid("8C3F1CDD-6173-4591-AEBD-A52D537C6790")]
+    private interface IDownloadProgressChangedCallback
+    {
+        void Invoke(
+            [In, MarshalAs(UnmanagedType.IDispatch)] object downloadJob,
+            [In, MarshalAs(UnmanagedType.IDispatch)] object callbackArgs);
+    }
+
+    [ComImport, InterfaceType(ComInterfaceType.InterfaceIsIUnknown), Guid("77254866-9F5B-4C8E-B9E2-C77A8530D64B")]
+    private interface IDownloadCompletedCallback
+    {
+        void Invoke(
+            [In, MarshalAs(UnmanagedType.IDispatch)] object downloadJob,
+            [In, MarshalAs(UnmanagedType.IDispatch)] object callbackArgs);
+    }
+
+    private sealed class DownloadProgressCallback(Action<int> onProgress) : IDownloadProgressChangedCallback
+    {
+        public void Invoke(object downloadJob, object callbackArgs)
+        {
+            try
+            {
+                dynamic args = callbackArgs;
+                int percent = (int)args.Progress.PercentComplete;
+                onProgress(Math.Clamp(percent, 0, 100));
+            }
+            catch
+            {
+                // Ігноруємо помилки читання прогресу з COM
+            }
+        }
+    }
+
+    private sealed class DownloadCompletedCallback(Action onCompleted) : IDownloadCompletedCallback
+    {
+        public void Invoke(object downloadJob, object callbackArgs) => onCompleted();
     }
 }

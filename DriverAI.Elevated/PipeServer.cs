@@ -159,7 +159,7 @@ public sealed class PipeServer
             ElevatedCommandType.SearchDriverUpdates => SearchDriverUpdatesAsync(request, progress, ct),
             ElevatedCommandType.InstallCatalogUpdate => InstallCatalogUpdateAsync(request, progress, ct),
             ElevatedCommandType.InstallDriverUpdate => InstallDriverUpdateAsync(request, progress, ct),
-
+         
             ElevatedCommandType.Shutdown => Task.FromResult(
                 new ElevatedResponse(request.RequestId, true, "Shutting down")),
 
@@ -349,6 +349,13 @@ public sealed class PipeServer
         CancellationToken ct)
     {
         var updates = await _wuaUpdateService.SearchUpdatesAsync(progress, ct);
+
+        if (updates.Count == 0 && !string.IsNullOrWhiteSpace(request.TargetPath))
+        {
+            progress.Report(new OperationProgress(50, "Checking Microsoft Update Catalog...", IsIndeterminate: true));
+            updates = await _catalogUpdateService.SearchCatalogAsync(request.TargetPath, ct);
+        }
+
         var json = JsonSerializer.Serialize(updates);
         return new ElevatedResponse(request.RequestId, true, json, 0);
     }

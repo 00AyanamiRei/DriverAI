@@ -156,4 +156,65 @@ public sealed class CatalogUpdateService
 
         return (process.ExitCode, output.Trim(), error.Trim());
     }
+
+    public async Task<IReadOnlyList<DriverUpdateInfo>> SearchCatalogAsync(
+        string query,
+        CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(query))
+            return [];
+
+        var searchUrl = $"https://www.catalog.update.microsoft.com/Search.aspx?q={Uri.EscapeDataString(query)}";
+        var html = await Http.GetStringAsync(searchUrl, ct);
+
+        // Витягуємо (UpdateId, Title) з рядків результатів
+        var rowMatches = System.Text.RegularExpressions.Regex.Matches(
+            html,
+            @"goToDetails\([""']([a-f0-9-]{36})[""']\)\s*;[^>]*>([^<]+)<",
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+
+        var results = new List<DriverUpdateInfo>();
+        foreach (System.Text.RegularExpressions.Match match in rowMatches.Take(5))
+        {
+            ct.ThrowIfCancellationRequested();
+            var updateId = match.Groups[1].Value;
+            var title = System.Net.WebUtility.HtmlDecode(match.Groups[2].Value.Trim());
+
+            var downloadUrl = await ResolveCabUrlAsync(updateId, ct);
+            if (downloadUrl is null)
+                continue;
+
+            results.Add(new DriverUpdateInfo(
+                UpdateId: updateId,
+                Title: title,
+                DriverManufacturer: null,
+                DriverModel: null,
+                DriverVersion: null,
+                DriverDate: null,
+                HardwareId: query,
+                SizeBytes: null,
+                Source: UpdateSource.MicrosoftUpdateCatalog,
+                DownloadUrl: downloadUrl));
+        }
+
+        return results;
+    }
+
+    private static async Task<string?> ResolveCabUrlAsync(string updateId, CancellationToken ct)
+    {
+        var payload = $"[{{\"size\":0,\"languages\":\"\",\"uidInfo\":\"{updateId}\",\"updateID\":\"{updateId}\"}}]";
+        using var content = new FormUrlEncodedContent([new KeyValuePair<string, string>("updateIDs", payload)]);
+
+        using var response = await Http.PostAsync("https://www.catalog.update.microsoft.com/DownloadDialog.aspx", content, ct);
+        if (!response.IsSuccessStatusCode)
+            return null;
+
+        var dialogHtml = await response.Content.ReadAsStringAsync(ct);
+        var urlMatch = System.Text.RegularExpressions.Regex.Match(
+            dialogHtml,
+            @"downloadInformation\[\d+\]\.files\[\d+\]\.url\s*=\s*'([^']+\.cab)'",
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+
+        return urlMatch.Success ? urlMatch.Groups[1].Value : null;
+    }
 }
