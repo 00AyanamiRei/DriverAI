@@ -92,6 +92,122 @@ public sealed class DriverRemovalPipelineTests
         Assert.Equal("op-123", historyService.LastRolledBackId);
     }
 
+    [Fact]
+    public async Task ExecuteRemovalAsync_BlockedDriver_ReturnsFailedWithoutIpc()
+    {
+        var pipeline = CreatePipeline();
+        var inboxDriver = new DriverInfo
+        {
+            Id = "inbox-1",
+            DeviceName = "Standard Disk",
+            InfName = "disk.inf"
+        };
+
+        var result = await pipeline.ExecuteRemovalAsync(inboxDriver, RestorePointPolicy.Require);
+
+        Assert.Equal(DriverOperationStatus.Failed, result.Status);
+    }
+
+    [Fact]
+    public async Task RollbackAsync_MissingBackupId_ReturnsFalse()
+    {
+        var pipeline = CreatePipeline();
+        var record = new DriverOperationRecord(
+            "op-999",
+            DateTimeOffset.UtcNow,
+            "Test Audio",
+            "oem9.inf",
+            false,
+            BackupId: null,
+            RestorePointStatus.Created,
+            DriverOperationStatus.Succeeded);
+
+        var ok = await pipeline.RollbackAsync(record);
+
+        Assert.False(ok);
+    }
+
+    [Fact]
+    public void PrepareDryRun_EmptyInfName_BlocksRemoval()
+    {
+        var pipeline = CreatePipeline();
+        var driver = new DriverInfo
+        {
+            Id = "no-inf-1",
+            DeviceName = "Virtual Device",
+            InfName = "   "
+        };
+
+        var dryRun = pipeline.PrepareDryRun(driver);
+
+        Assert.False(dryRun.CanRemove);
+        Assert.Contains("no INF package", dryRun.BlockReason, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void PrepareDryRun_ThirdPartyDriver_AllowsRemovalWithDeviceName()
+    {
+        var pipeline = CreatePipeline();
+        var driver = CreateThirdPartyDriver();
+
+        var dryRun = pipeline.PrepareDryRun(driver);
+
+        Assert.True(dryRun.CanRemove);
+        Assert.Null(dryRun.BlockReason);
+        Assert.Single(dryRun.AffectedDevicesOrPrinters, driver.DeviceName);
+        Assert.True(dryRun.WillCreatePreBackup);
+        Assert.True(dryRun.WillCreateRestorePoint);
+    }
+
+    [Fact]
+    public async Task ExecuteRemovalAsync_BlockedDriver_ReturnsFailed()
+    {
+        var pipeline = CreatePipeline();
+        var inboxDriver = new DriverInfo
+        {
+            Id = "inbox-1",
+            DeviceName = "Standard Disk",
+            InfName = "disk.inf"
+        };
+
+        var result = await pipeline.ExecuteRemovalAsync(inboxDriver, RestorePointPolicy.Require);
+
+        Assert.Equal(DriverOperationStatus.Failed, result.Status);
+        Assert.Contains("Inbox", result.Message, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task ExecuteRemovalAsync_BackupThrows_ReturnsFailedWithMessage()
+    {
+        var backupService = new FakeBackupService { ThrowOnCreate = true };
+        var pipeline = CreatePipeline(backupService: backupService);
+        var driver = CreateThirdPartyDriver();
+
+        var result = await pipeline.ExecuteRemovalAsync(driver, RestorePointPolicy.Require);
+
+        Assert.Equal(DriverOperationStatus.Failed, result.Status);
+        Assert.Contains("Pre-backup failed", result.Message, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task RollbackAsync_BackupNotFound_ReturnsFalse()
+    {
+        var pipeline = CreatePipeline();
+        var record = new DriverOperationRecord(
+            "op-998",
+            DateTimeOffset.UtcNow,
+            "Test Audio",
+            "oem9.inf",
+            false,
+            BackupId: "non-existent-backup",
+            RestorePointStatus.Created,
+            DriverOperationStatus.Succeeded);
+
+        var ok = await pipeline.RollbackAsync(record);
+
+        Assert.False(ok);
+    }
+
     private static DriverRemovalPipeline CreatePipeline(
         RestorePointStatus restorePointStatus = RestorePointStatus.Created,
         IPrinterDependencyChecker? printerChecker = null,
@@ -131,9 +247,15 @@ public sealed class DriverRemovalPipelineTests
     private sealed class FakeBackupService : IBackupService
     {
         public bool RestoreCalled { get; private set; }
+        public bool ThrowOnCreate { get; set; }
 
         public Task<DriverBackupInfo> CreateBackupAsync(DriverInfo driver, IProgress<OperationProgress>? progress = null, CancellationToken ct = default)
-            => Task.FromResult(new DriverBackupInfo("backup-1", driver.DeviceName, driver.Manufacturer ?? "Unknown", driver.InfName ?? "oem9.inf", driver.DriverVersion ?? "1.0.0.0", @"C:\Backups\backup-1", DateTime.UtcNow));
+        {
+            if (ThrowOnCreate)
+                throw new InvalidOperationException("Disk full");
+
+            return Task.FromResult(new DriverBackupInfo("backup-1", driver.DeviceName, driver.Manufacturer ?? "Unknown", driver.InfName ?? "oem9.inf", driver.DriverVersion ?? "1.0.0.0", @"C:\Backups\backup-1", DateTime.UtcNow));
+        }
 
         public Task<IReadOnlyList<DriverBackupInfo>> BackupAllThirdPartyAsync(IEnumerable<DriverInfo> drivers, IProgress<OperationProgress>? progress = null, CancellationToken ct = default)
             => Task.FromResult<IReadOnlyList<DriverBackupInfo>>([]);

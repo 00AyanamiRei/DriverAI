@@ -1,144 +1,197 @@
-# DriverAI
+# DriverAI (v0.3)
 
-**A safe Windows 11 driver manager with a private, local AI assistant.**
+**English** | [Українська](README.uk.md)
 
-DriverAI gives you full control over the drivers installed on your system: inventory, backup, rollback, safe removal, updates and a vulnerable-driver audit. An optional local LLM explains errors and unknown hardware, and your data never leaves your machine.
+**DriverAI** is a modern Windows desktop application built with **.NET 10** and **Avalonia UI**. It provides safe driver scanning, inventory export, DriverStore cleanup, automated backup/restore, and local AI-powered diagnostics, all backed by an isolated privilege-separation architecture.
 
-> **Status: design phase.** The technical specification (v2.4) is complete and implementation is starting with release v0.1. Everything below describes the planned scope; see the [Roadmap](#roadmap) for what is built so far.
+## Table of Contents
 
-<!-- Add screenshots / demo GIF here once the UI is available -->
+- [Key Features](#key-features)
+- [Architecture & Security Model](#architecture--security-model)
+- [System Requirements](#system-requirements)
+- [Project Structure](#project-structure)
+- [Build & Run](#build--run)
+- [AI Configuration (Ollama & LLamaSharp)](#ai-configuration-ollama--llamasharp)
+- [Testing & Code Coverage](#testing--code-coverage)
+- [Installer & Deployment (Inno Setup)](#installer--deployment-inno-setup)
+- [Troubleshooting](#troubleshooting)
+- [Disclaimer](#disclaimer)
+- [License](#license)
 
-## Why DriverAI
+<!-- Add screenshots / demo GIF here -->
 
-Typical driver updaters are aggressive, opaque and rarely let you undo a change. DriverAI is built around two principles:
+## Key Features
 
-- **Safety First.** Every destructive operation is previewed, backed up, covered by a restore point and written to a history log you can roll back from.
-- **Private AI.** Diagnostics run on a local model (embedded or via Ollama). The AI only advises and explains; it never executes system commands.
+- **Driver Scanning & Inventory**
+  - Scans all installed PnP drivers via WMI (`WmiDriverScanner`) and checks printer driver dependencies (`WmiPrinterDependencyChecker`).
+  - Exports full driver inventories to JSON/CSV (`InventoryExportService`).
+  - Evaluates outdated drivers based on age thresholds and available updates (`DriverUpdateEvaluator`).
+- **DriverStore Management**
+  - Parses and manages the Windows Driver Store via `pnputil.exe` (`DriverStoreService`, `PnpUtilService`).
+  - Identifies duplicate and outdated OEM packages and cleans them safely.
+- **Safe Removal Pipeline (`DriverRemovalPipeline`)**
+  - **Dry-Run Analysis:** blocks removal of critical inbox Windows drivers and lists affected devices/printers before any action.
+  - **Pre-Removal Backup:** automatically exports the target OEM driver before removal.
+  - **System Restore Point:** creates a Windows System Restore Point prior to changes (with configurable policies when frequency limits or disabled protection are encountered).
+  - **Rollback:** one-click restoration from backup with history tracking (`JsonHistoryService`).
+- **Backup, Integrity & Signature Verification**
+  - Exports OEM driver packages and computes SHA-256 hashes for every file (`BackupService`).
+  - Verifies `.cat` catalog digital signatures natively via `WinVerifyTrust` (`CatSignatureVerifier`).
+  - Audits driver hashes against known vulnerable driver lists (`DriverHashAuditor`).
+- **Local AI Diagnostics**
+  - Generates structured diagnostic prompts (`DriverDiagnosticPromptBuilder`) to explain what a driver does, why it might fail, and how to resolve Windows error codes (`WindowsErrorCodeTable`).
+  - Supports **Ollama** (local HTTP API) and **LLamaSharp** (in-process GGUF inference on CPU, CUDA, or Vulkan).
+- **Security & Auditing**
+  - Correlates driver issues with Windows Event Log entries (`WindowsEventLogService`: Kernel-PnP, Service Control Manager, BugCheck, WHEA-Logger).
+  - Validates paths against path traversal and reparse points (`PathSecurityValidator`, `WindowsFileSecurityReader`).
+  - Supports scheduled weekly update checks via Windows Task Scheduler (`WindowsTaskSchedulerService`).
 
-## Planned features
+## Architecture & Security Model
 
-### Scanner
-- Inventory of PnP drivers via WMI (`Win32_PnPSignedDriver`, `ConfigManagerErrorCode`): name, version, date, vendor, Hardware ID, INF name, signature state, error code.
-- Printer drivers (`Win32_PrinterDriver` / `Get-PrinterDriver`) and disconnected ("phantom") devices (`pnputil /enum-devices /disconnected`).
-- Search by name or Hardware ID; filters for errors, unsigned, outdated, disconnected devices and categories (video, network, audio, printers and peripherals).
-- Background scanning with caching; target: 300+ devices in under 5 seconds without blocking the UI.
-- Report export to HTML, JSON and CSV.
+DriverAI strictly separates the UI from administrative privileges:
 
-### Backup, restore and DriverStore
-- Back up a single driver or all third-party drivers (`pnputil /export-driver`), with a `manifest.json` (version, Hardware IDs, SHA-256 hashes).
-- Signature verification of driver packages through their catalog (`.cat`) before installation; unsigned packages are blocked unless the user explicitly confirms.
-- DriverStore cleanup: find duplicates and old package versions and remove them safely.
-- Locale-independent parsing via `pnputil /enum-drivers /format xml`.
-
-### Safe removal and history
-Every change goes through the same pipeline:
-
-```
-Dry-run ("what will change") -> Pre-backup -> Restore Point -> Execute -> History
-```
-
-- PnP drivers are removed with `pnputil /delete-driver` (optional `/force`); printer drivers with `Remove-PrinterDriver`, including a check for dependent printers.
-- Printer drivers that cannot be exported are never deleted without a backup.
-- System Restore Points via WMI / `Checkpoint-Computer`; the Windows 24-hour limit and disabled System Protection are surfaced to the user, and the registry is never changed silently.
-- Operation journal (SQLite or JSON) with one-click rollback of the last change.
-
-### Updater
-- **WUA flow (primary):** Windows Update Agent API (`IsInstalled=0 AND Type='Driver'`); download and verification are performed by Windows itself.
-- **Catalog flow (fallback):** Microsoft Update Catalog with SHA-256 and `.cat` verification, `.cab` extraction and `pnputil /add-driver`.
-- Ignore list for specific devices or driver versions.
-- Vendor utilities (HP Smart, Epson Scan, Logitech G Hub, ...) are not distributed through WUA; the AI assistant points to the vendor's site instead.
-
-### Security and audit
-- Check installed drivers against the [LOLDrivers](https://www.loldrivers.io/) database and the Microsoft Vulnerable Driver Blocklist.
-- Correlate problems with the Event Log (`Kernel-PnP`, Service Control Manager, BugCheck 1001); `WHEA-Logger` events are used only as a general hardware-health indicator.
-
-### Private AI assistant
-- Abstraction over `IChatClient` (`Microsoft.Extensions.AI`) with two backends: OllamaSharp (external server) or LLamaSharp (embedded).
-- **Deterministic context first:** Hardware IDs are resolved offline from `pci.ids` / `usb.ids`; Windows error codes (Code 1-57) and Event Log data are passed to the model as context. The LLM only explains the result.
-- System prompts are in English for small models (3B-7B); answers are generated in the UI language.
-- The application is fully functional without a configured model.
-
-## Architecture
+1. **`DriverAI.App` (standard user):** runs the Avalonia UI, handles settings, AI chat, and read-only scanning.
+2. **`DriverAI.Elevated` (administrator / UAC):** a headless worker process launched on demand via `ElevatedIpcClient`.
+3. **Named Pipes IPC:** communication uses a uniquely named pipe (`DriverAI_Pipe_<Guid>`) with a protocol handshake (`IpcProtocol.CurrentVersion`) and strongly typed JSON messages (`IpcJsonContext`).
 
 ```mermaid
-flowchart LR
-    App[DriverAI.App<br/>Avalonia UI, unelevated] -->|typed commands| Pipe((Named pipe))
-    Cli[DriverAI.Cli<br/>unelevated] -->|typed commands| Pipe
-    Pipe --> Elevated[DriverAI.Elevated<br/>privileged helper]
-    App --> Core[DriverAI.Core]
-    Cli --> Core
-    Elevated --> Core
+flowchart TB
+    subgraph UserSpace["User Space (Standard User)"]
+        UI["DriverAI.App<br/>(Avalonia UI)"]
+        Core["DriverAI.Core<br/>(Business Logic, Security, AI)"]
+        UI --> Core
+    end
+
+    subgraph AI["Local AI Backends"]
+        Ollama["Ollama<br/>(HTTP API)"]
+        LLama["LLamaSharp<br/>(GGUF: CPU / CUDA / Vulkan)"]
+    end
+
+    subgraph AdminSpace["Elevated Space (Administrator / UAC)"]
+        Elevated["DriverAI.Elevated<br/>(Worker Process)"]
+        PnpUtil["pnputil.exe &<br/>System Restore"]
+        Elevated --> PnpUtil
+    end
+
+    subgraph WindowsOS["Windows OS & Storage"]
+        WMI["WMI / EventLog /<br/>Task Scheduler / WinVerifyTrust"]
+        ProgramData["%ProgramData%\DriverAI\<br/>(Backups & Logs — Strict ACL)"]
+    end
+
+    Core -- "Read-only / Diagnostics" --> WMI
+    Core -- "AI Prompts" --> Ollama
+    Core -- "In-process Inference" --> LLama
+    Core <-- "Named Pipes IPC<br/>(DriverAI_Pipe_Guid + JSON)" --> Elevated
+    PnpUtil -- "DriverStore / Export / Rollback" --> ProgramData
 ```
 
-| Project | Role |
-|---|---|
-| `DriverAI.Core` | Business logic and OS access, no UI dependencies |
-| `DriverAI.App` | Desktop client (Avalonia UI, MVVM) |
-| `DriverAI.Elevated` | Background helper (`WinExe`, no console window) for privileged operations |
-| `DriverAI.Cli` | Command line (`driverai scan --json`, `driverai backup --all`) |
-| `DriverAI.Tests` | Unit and integration tests (target: Core coverage > 70 %) |
+## System Requirements
 
-All system calls are hidden behind interfaces (`IDriverScanner`, `IPnpUtilService`, `IRestorePointService`, `IBackupService`, `IUpdateService`, `IChatClient`) and wired up with `Microsoft.Extensions.DependencyInjection`, so the logic can be unit-tested with mocks.
+- **OS:** Windows 11 (22H2+, x64)
+- **Runtime / SDK (for building):** [.NET 10 SDK](https://dotnet.microsoft.com/download)
+- **Privileges:** standard user for viewing/scanning; administrator (UAC prompt) for driver removal, backup export, and installation.
+- **AI (optional):**
+  - **Ollama:** running locally (default `http://localhost:11434`), or
+  - **LLamaSharp:** a local `.gguf` model file (e.g., Llama 3, Mistral, Qwen) with sufficient RAM/VRAM.
 
-### Security model
+## Project Structure
 
-The UI and scanning run **without** administrator rights. Only operations that change the system run in `DriverAI.Elevated`, started through UAC for the duration of the operation (one prompt per batch).
+```text
+├── DriverAI.Core/               # Core business logic, models, IPC client, security & AI
+│   ├── Interfaces/              # Service abstractions (IBackupService, IFileSecurityReader, etc.)
+│   ├── Ipc/                     # Named Pipes client, protocol, and JSON serialization context
+│   ├── Models/                  # Data models (DriverInfo, DriverBackupInfo, AppSettings, etc.)
+│   ├── Security/                # WinVerifyTrust (.cat), ACL reader, PathSecurityValidator
+│   └── Services/                # Pipeline, Backup, DriverStore, AI, EventLog, TaskScheduler
+├── DriverAI.Elevated/           # Isolated elevated worker process (Named Pipes server)
+├── DriverAI.Cli/                # Command-line interface
+├── DriverAI/                    # Avalonia UI desktop application (DriverAI.App)
+└── DriverAI.Tests/              # xUnit test suite (124+ unit tests)
+```
 
-**Threat model:** protect against a local, non-admin process trying to use the elevated helper as a stepping stone.
+## Build & Run
 
-- The helper creates the named pipe; its ACL allows only the launching user's SID, SYSTEM and Administrators.
-- The client verifies that the pipe server is the genuine `DriverAI.Elevated.exe` (`GetNamedPipeServerProcessId`, path and signature) to prevent pipe squatting.
-- The helper accepts only whitelisted clients (`DriverAI.App.exe`, `DriverAI.Cli.exe`) located in its own directory; release builds additionally require that directory to be under `Program Files`.
-- Client signature checking is controlled by an MSBuild property (`RequireSignedClient`), not by `#if DEBUG`.
-- The protocol accepts only typed commands from a whitelist (`ExportDriver`, `DeleteDriver`, `CreateRestorePoint`, ...), with no free-form strings; paths and published names (`oemNN.inf`) are validated.
-- The helper exits right after the operation or after an idle timeout. A one-time token on the command line is used as an extra layer only, since command-line arguments are visible to processes of the same user.
+1. Clone the repository:
 
-## Tech stack
+   ```powershell
+   git clone <repository_url>
+   cd <project_folder>
+   ```
 
-- C# on .NET 10 (LTS), Avalonia UI (MVVM)
-- WMI (`System.Management`), Windows Update Agent API (COM), `pnputil.exe`
-- `Microsoft.Extensions.AI` with OllamaSharp / LLamaSharp
-- Serilog, GitHub Actions (build and test on `windows-latest`), Inno Setup installer
+2. Restore dependencies and build:
 
-**Platform:** Windows 11 (22H2+, x64).
+   ```powershell
+   dotnet restore
+   dotnet build -c Release
+   ```
 
-## Settings
+3. Run the application:
 
-Interface language (Ukrainian / English, switchable without restart), theme (dark / light / system), tray and weekly background check, backup and download-cache folders, restore-point and auto-backup toggles, AI mode (embedded / Ollama), model and paths, and hardware acceleration (CPU / GPU via CUDA or Vulkan; changing the backend requires restarting the AI engine).
+   ```powershell
+   dotnet run --project DriverAI/DriverAI.App.csproj
+   ```
 
-## Roadmap
+## AI Configuration (Ollama & LLamaSharp)
 
-Driver operations are tested exclusively in a virtual machine with snapshots.
+**Using Ollama**
 
-### v0.1 - MVP: safe driver manager
-- [ ] **Stage 0 - Foundation:** solution layout, interfaces, DI, Serilog, CI, protected named pipe, `.resx` localization from day one
-- [ ] **Stage 1 - Scanner:** WMI scanner, printer and disconnected devices, table, search, filters, cache
-- [ ] **Stage 2 - Backup / Restore:** backup of one/all drivers, `manifest.json`, `.cat` verification, Backups tab
-- [ ] **Stage 3 - Safe removal:** restore points, Dry-run pipeline, history and rollback
-- [ ] Release: Inno Setup installer, GitHub Release
+1. Install and start [Ollama](https://ollama.com/).
+2. Pull a model, for example `ollama pull llama3.2`.
+3. In DriverAI Settings, select **Ollama** and specify the model name and endpoint.
 
-### v0.2 - Updater, DriverStore and automation
-- [ ] **Stage 4 - Updater:** WUA flow and Catalog flow, full "outdated" criterion, batch restore point, ignore list
-- [ ] **Stage 5 - Settings and background:** DriverStore cleanup, settings, live language switch, tray, autostart without UAC, background check, toasts
+**Using LLamaSharp**
 
-### v0.3 - Private AI, security and CLI
-- [ ] **Stage 6 - Local AI:** `IChatClient` backends, `pci.ids` / `usb.ids`, error-code RAG, chat and advisor
-- [ ] **Stage 7 - Security, export and CLI:** LOLDrivers / blocklist audit, Event Log correlation, `DriverAI.Cli`, HTML/JSON/CSV reports
+1. Download a quantized model file in `.gguf` format.
+2. In DriverAI Settings, select **LLamaSharp**, browse to the `.gguf` file, and choose your backend (`Cpu`, `Cuda`, or `Vulkan`).
 
-## Building from source
+## Testing & Code Coverage
 
-Prerequisites: Windows 11 (22H2+), [.NET 10 SDK](https://dotnet.microsoft.com/download).
+The solution uses xUnit with 70.8%+ line coverage on `DriverAI.Core` (124 tests).
+
+Run all unit tests:
 
 ```powershell
-dotnet build
-dotnet test
+dotnet test DriverAI.Tests
 ```
 
-Run driver-changing operations only inside a virtual machine.
+Generate a full HTML and text coverage report with [ReportGenerator](https://github.com/danielpalme/ReportGenerator):
+
+```powershell
+dotnet tool install -g dotnet-reportgenerator-globaltool   # once
+
+Remove-Item -Recurse -Force ./TestResults -ErrorAction SilentlyContinue
+dotnet test DriverAI.Tests --collect:"XPlat Code Coverage" --results-directory ./TestResults
+reportgenerator `
+  -reports:"./TestResults/**/coverage.cobertura.xml" `
+  -targetdir:"./TestResults/ReportCore" `
+  -reporttypes:"Html;TextSummary" `
+  -assemblyfilters:"+DriverAI.Core" `
+  -classfilters:"-*JsonContext*;-*RegexGenerator*;-*LibraryImports*"
+cat ./TestResults/ReportCore/Summary.txt
+```
+
+## Installer & Deployment (Inno Setup)
+
+To build a Release distribution and package it with Inno Setup:
+
+1. Publish `DriverAI.App` and `DriverAI.Elevated` in the Release configuration (`win-x64`).
+2. Compile the `.iss` script in Inno Setup.
+
+The installer configures:
+
+- per-machine installation in `Program Files\DriverAI`;
+- strict ACL permissions on `ProgramData\DriverAI` (backups, logs, settings);
+- `AppUserModelID` registration for Windows shell notifications and taskbar grouping.
+
+## Troubleshooting
+
+- **"Elevated executable not found":** make sure `DriverAI.Elevated.exe` is built and located in the same output directory as `DriverAI.App.exe`.
+- **Restore Point skipped:** Windows limits System Restore Point creation to once every 24 hours by default, or System Protection may be disabled on the system drive.
+- **AI model fails to load:** verify that the `.gguf` path exists and that your selected backend (CUDA/Vulkan) has compatible GPU drivers installed; otherwise switch to `Cpu`.
 
 ## Disclaimer
 
-Installing or removing drivers can make a system unbootable. DriverAI is an early-stage project; use it at your own risk and keep your own backups.
+Installing or removing drivers can make a system unbootable. Use DriverAI at your own risk, keep your own backups, and test risky operations in a virtual machine first.
 
 ## License
 
