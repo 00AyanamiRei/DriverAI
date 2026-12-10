@@ -100,8 +100,41 @@ public partial class App : Application
         services.AddSingleton<IIgnoreListService, JsonIgnoreListService>();
         services.AddSingleton<UpdatesViewModel>();
 
+        services.AddSingleton<ISettingsService, JsonSettingsService>();
+        services.AddSingleton<DriverStoreService>();
+        services.AddSingleton<DriverStoreViewModel>();
+        services.AddSingleton<SettingsViewModel>();
+
         // ViewModels
         services.AddTransient<MainViewModel>();
         services.AddTransient<BackupsViewModel>();
+    }
+
+    private void OnTrayIconClicked(object? sender, EventArgs e) => ShowMainWindow();
+
+    private void OnTrayOpenClicked(object? sender, EventArgs e) => ShowMainWindow();
+
+    private void OnTrayExitClicked(object? sender, EventArgs e)
+    {
+        if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+        {
+            if (desktop.MainWindow is MainWindow mainWindow)
+            {
+                mainWindow.ForceClose();
+            }
+
+            desktop.Shutdown();
+        }
+    }
+
+    private void ShowMainWindow()
+    {
+        if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop &&
+            desktop.MainWindow is { } window)
+        {
+            window.Show();
+            window.WindowState = Avalonia.Controls.WindowState.Normal;
+            window.Activate();
+        }
     }
 }

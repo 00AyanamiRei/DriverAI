@@ -168,11 +168,20 @@
   <data name="ButtonRefresh" xml:space="preserve">
     <value>Оновити</value>
   </data>
+  <data name="ButtonRemoveSelected" xml:space="preserve">
+    <value>Видалити вибраний</value>
+  </data>
   <data name="ButtonRestore" xml:space="preserve">
     <value>Відновити</value>
   </data>
   <data name="ButtonRollback" xml:space="preserve">
     <value>Відкотити</value>
+  </data>
+  <data name="ButtonSaveSettings" xml:space="preserve">
+    <value>Зберегти</value>
+  </data>
+  <data name="ButtonScanDriverStore" xml:space="preserve">
+    <value>Сканувати DriverStore</value>
   </data>
   <data name="ButtonSearchUpdates" xml:space="preserve">
     <value>Пошук оновлень</value>
@@ -209,6 +218,9 @@ INF: {1}
   </data>
   <data name="FilterDisconnectedOnly" xml:space="preserve">
     <value>Відключені</value>
+  </data>
+  <data name="FilterDuplicatesOnly" xml:space="preserve">
+    <value>Лише старі дублікати</value>
   </data>
   <data name="FilterErrorsOnly" xml:space="preserve">
     <value>Лише з помилками</value>
@@ -264,6 +276,33 @@ INF: {1}
   <data name="SearchWatermark" xml:space="preserve">
     <value>Пошук за назвою, виробником, INF або Hardware ID...</value>
   </data>
+  <data name="SettingsBackupPathFallbackWarning" xml:space="preserve">
+    <value>Небезпечний шлях ({0}). Повернуто стандартний.</value>
+  </data>
+  <data name="SettingsBackupPathLabel" xml:space="preserve">
+    <value>Шлях для бекапів</value>
+  </data>
+  <data name="SettingsCreatePreBackup" xml:space="preserve">
+    <value>Створювати бекап перед видаленням</value>
+  </data>
+  <data name="SettingsCreateRestorePoint" xml:space="preserve">
+    <value>Створювати точку відновлення перед змінами</value>
+  </data>
+  <data name="SettingsLanguageLabel" xml:space="preserve">
+    <value>Мова</value>
+  </data>
+  <data name="SettingsMinimizeToTray" xml:space="preserve">
+    <value>Згортати в системний трей</value>
+  </data>
+  <data name="SettingsSaved" xml:space="preserve">
+    <value>Налаштування збережено.</value>
+  </data>
+  <data name="SettingsThemeLabel" xml:space="preserve">
+    <value>Тема</value>
+  </data>
+  <data name="SettingsWeeklyBackgroundCheck" xml:space="preserve">
+    <value>Щотижнева фонова перевірка оновлень</value>
+  </data>
   <data name="StatusBackingUp" xml:space="preserve">
     <value>Створення бекапу для {0}...</value>
   </data>
@@ -291,6 +330,9 @@ INF: {1}
   <data name="StatusDriverRemoved" xml:space="preserve">
     <value>Драйвер {0} видалено.</value>
   </data>
+  <data name="StatusDriverStoreLoaded" xml:space="preserve">
+    <value>StatusDriverRemoved</value>
+  </data>
   <data name="StatusError" xml:space="preserve">
     <value>Помилка: </value>
   </data>
@@ -311,6 +353,9 @@ INF: {1}
   </data>
   <data name="StatusScanning" xml:space="preserve">
     <value>Сканування драйверів системи...</value>
+  </data>
+  <data name="StatusScanningDriverStore" xml:space="preserve">
+    <value>Сканування DriverStore...</value>
   </data>
   <data name="StatusSearchingUpdates" xml:space="preserve">
     <value>Пошук оновлень драйверів...</value>
@@ -336,8 +381,14 @@ INF: {1}
   <data name="TabDrivers" xml:space="preserve">
     <value>Драйвери</value>
   </data>
+  <data name="TabDriverStore" xml:space="preserve">
+    <value>DriverStore</value>
+  </data>
   <data name="TabHistory" xml:space="preserve">
     <value>Історія</value>
+  </data>
+  <data name="TabSettings" xml:space="preserve">
+    <value>Налаштування</value>
   </data>
   <data name="TabUpdates" xml:space="preserve">
     <value>Оновлення</value>

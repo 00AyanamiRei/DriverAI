@@ -4,12 +4,13 @@ using DriverAI.Core.Models;
 using DriverAI.Core.Services;
 using DriverAI.ViewModels;
 using Microsoft.Extensions.Logging.Abstractions;
+using DriverAI.Core.Security;
 using Xunit;
 
 namespace DriverAI.Tests;
 
 public sealed class MainViewModelTests
-{
+{   
     private static MainViewModel CreateViewModel(IEnumerable<DriverInfo> drivers)
     {
         var scanner = new FakeDriverScanner(drivers);
@@ -27,6 +28,8 @@ public sealed class MainViewModelTests
                       new JsonIgnoreListService(),
                       restorePointService,
                       confirmationService);
+        var driverStore = new DriverStoreViewModel(new DriverStoreService(), pipeline, confirmationService);
+        var settings = new SettingsViewModel(new JsonSettingsService(new PathSecurityValidator(new WindowsFileSecurityReader())));
 
         return new MainViewModel(
             scanner,
@@ -37,7 +40,9 @@ public sealed class MainViewModelTests
             backupService,
             pipeline,
             confirmationService,
-            updates);
+            updates,
+            driverStore,
+            settings);
     }
 
     private static List<DriverInfo> CreateSampleDrivers() =>
@@ -238,5 +243,15 @@ public sealed class MainViewModelTests
 
         public Task<bool> ConfirmContinueWithoutRestorePointAsync(RestorePointStatus status)
             => Task.FromResult(true);
+    }
+
+    private sealed class FakeFileSecurityReader : IFileSecurityReader
+    {
+        public bool Exists(string path) => true;
+        public bool IsReparsePoint(string path) => false;
+        public string GetFullPath(string path) => path;
+        public string? GetFinalPath(string path) => path;
+        public string? GetOwnerSid(string path) => null;
+        public IReadOnlyList<FileAccessRuleInfo> GetAccessRules(string path) => [];
     }
 }

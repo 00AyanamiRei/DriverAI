@@ -168,11 +168,20 @@
   <data name="ButtonRefresh" xml:space="preserve">
     <value>Refresh</value>
   </data>
+  <data name="ButtonRemoveSelected" xml:space="preserve">
+    <value>Remove Selected</value>
+  </data>
   <data name="ButtonRestore" xml:space="preserve">
     <value>Restore</value>
   </data>
   <data name="ButtonRollback" xml:space="preserve">
     <value>Rollback</value>
+  </data>
+  <data name="ButtonSaveSettings" xml:space="preserve">
+    <value>Save Settings</value>
+  </data>
+  <data name="ButtonScanDriverStore" xml:space="preserve">
+    <value>Scan DriverStore</value>
   </data>
   <data name="ButtonSearchUpdates" xml:space="preserve">
     <value>Check for Updates</value>
@@ -209,6 +218,9 @@ Proceed with driver removal?</value>
   </data>
   <data name="FilterDisconnectedOnly" xml:space="preserve">
     <value>Disconnected</value>
+  </data>
+  <data name="FilterDuplicatesOnly" xml:space="preserve">
+    <value>Outdated duplicates only</value>
   </data>
   <data name="FilterErrorsOnly" xml:space="preserve">
     <value>Errors only</value>
@@ -264,6 +276,33 @@ Proceed with driver removal?</value>
   <data name="SearchWatermark" xml:space="preserve">
     <value>Search by name, manufacturer, INF, or Hardware ID...</value>
   </data>
+  <data name="SettingsBackupPathFallbackWarning" xml:space="preserve">
+    <value>Invalid path ({0}). Reverted to default.</value>
+  </data>
+  <data name="SettingsBackupPathLabel" xml:space="preserve">
+    <value>Backup Directory</value>
+  </data>
+  <data name="SettingsCreatePreBackup" xml:space="preserve">
+    <value>Create Pre-Backup before removal</value>
+  </data>
+  <data name="SettingsCreateRestorePoint" xml:space="preserve">
+    <value>Create Restore Point before changes</value>
+  </data>
+  <data name="SettingsLanguageLabel" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="SettingsMinimizeToTray" xml:space="preserve">
+    <value>Minimize to system tray</value>
+  </data>
+  <data name="SettingsSaved" xml:space="preserve">
+    <value>Settings saved.</value>
+  </data>
+  <data name="SettingsThemeLabel" xml:space="preserve">
+    <value>Theme</value>
+  </data>
+  <data name="SettingsWeeklyBackgroundCheck" xml:space="preserve">
+    <value>Weekly background update check</value>
+  </data>
   <data name="StatusBackingUp" xml:space="preserve">
     <value>Creating backup for {0}...</value>
   </data>
@@ -291,6 +330,9 @@ Proceed with driver removal?</value>
   <data name="StatusDriverRemoved" xml:space="preserve">
     <value>Driver {0} removed.</value>
   </data>
+  <data name="StatusDriverStoreLoaded" xml:space="preserve">
+    <value>Loaded {0} package(s).</value>
+  </data>
   <data name="StatusError" xml:space="preserve">
     <value>Error: </value>
   </data>
@@ -311,6 +353,9 @@ Proceed with driver removal?</value>
   </data>
   <data name="StatusScanning" xml:space="preserve">
     <value>Scanning system drivers...</value>
+  </data>
+  <data name="StatusScanningDriverStore" xml:space="preserve">
+    <value>Scanning DriverStore...</value>
   </data>
   <data name="StatusSearchingUpdates" xml:space="preserve">
     <value>Searching for driver updates...</value>
@@ -336,8 +381,14 @@ Proceed with driver removal?</value>
   <data name="TabDrivers" xml:space="preserve">
     <value>Drivers</value>
   </data>
+  <data name="TabDriverStore" xml:space="preserve">
+    <value>DriverStore</value>
+  </data>
   <data name="TabHistory" xml:space="preserve">
     <value>History</value>
+  </data>
+  <data name="TabSettings" xml:space="preserve">
+    <value>Settings</value>
   </data>
   <data name="TabUpdates" xml:space="preserve">
     <value>Updates</value>

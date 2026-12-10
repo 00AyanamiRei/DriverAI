@@ -250,5 +250,66 @@
 				</StackPanel>
 			</Grid>
 		</TabItem>
+		<!-- Вкладка 5: DriverStore -->
+		<TabItem Header="{x:Static res:Strings.TabDriverStore}" DataContext="{Binding DriverStore}" x:DataType="vm:DriverStoreViewModel">
+			<Grid RowDefinitions="Auto,*,Auto" Margin="8" RowSpacing="10">
+				<StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="12">
+					<Button Content="{x:Static res:Strings.ButtonScanDriverStore}" Command="{Binding LoadPackagesCommand}" />
+					<Button Content="{x:Static res:Strings.ButtonRemoveSelected}" Command="{Binding RemoveSelectedCommand}" />
+					<CheckBox Content="{x:Static res:Strings.FilterDuplicatesOnly}"
+							  IsChecked="{Binding ShowDuplicatesOnly}"
+							  VerticalAlignment="Center" />
+				</StackPanel>
+
+				<ListBox Grid.Row="1"
+						 ItemsSource="{Binding Packages}"
+						 SelectedItem="{Binding SelectedPackage}">
+					<ListBox.ItemTemplate>
+						<DataTemplate>
+							<Grid ColumnDefinitions="*,2*,Auto,Auto" Margin="4" ColumnSpacing="12">
+								<TextBlock Grid.Column="0" Text="{Binding PublishedName}" FontWeight="SemiBold" />
+								<TextBlock Grid.Column="1" Text="{Binding OriginalName}" />
+								<TextBlock Grid.Column="2" Text="{Binding RawVersion}" Opacity="0.8" />
+								<TextBlock Grid.Column="3" Text="{Binding DriverDate, StringFormat='{}{0:yyyy-MM-dd}'}" Opacity="0.7" />
+							</Grid>
+						</DataTemplate>
+					</ListBox.ItemTemplate>
+				</ListBox>
+
+				<TextBlock Grid.Row="2" Text="{Binding StatusMessage}" FontSize="12" Opacity="0.85" />
+			</Grid>
+		</TabItem>
+
+		<!-- Вкладка 6: Налаштування -->
+		<TabItem Header="{x:Static res:Strings.TabSettings}" DataContext="{Binding Settings}" x:DataType="vm:SettingsViewModel">
+			<ScrollViewer Margin="8">
+				<StackPanel Spacing="12" MaxWidth="620" HorizontalAlignment="Left">
+					<TextBlock Text="{x:Static res:Strings.SettingsBackupPathLabel}" FontWeight="SemiBold" />
+					<TextBox Text="{Binding BackupPath}" />
+					<TextBlock Text="{Binding BackupPathWarning}"
+							   Foreground="OrangeRed"
+							   TextWrapping="Wrap"
+							   IsVisible="{Binding BackupPathWarning, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+					<CheckBox Content="{x:Static res:Strings.SettingsCreateRestorePoint}" IsChecked="{Binding CreateRestorePointBeforeChanges}" />
+					<CheckBox Content="{x:Static res:Strings.SettingsCreatePreBackup}" IsChecked="{Binding CreatePreBackupBeforeRemoval}" />
+					<CheckBox Content="{x:Static res:Strings.SettingsWeeklyBackgroundCheck}" IsChecked="{Binding WeeklyBackgroundCheck}" />
+					<CheckBox Content="{x:Static res:Strings.SettingsMinimizeToTray}" IsChecked="{Binding MinimizeToTray}" />
+
+					<Grid ColumnDefinitions="Auto,*" ColumnSpacing="12" RowDefinitions="Auto,Auto" RowSpacing="8">
+						<TextBlock Grid.Row="0" Grid.Column="0" Text="{x:Static res:Strings.SettingsThemeLabel}" VerticalAlignment="Center" />
+						<ComboBox Grid.Row="0" Grid.Column="1" ItemsSource="{Binding ThemeOptions}" SelectedItem="{Binding SelectedTheme}" MinWidth="160" />
+
+						<TextBlock Grid.Row="1" Grid.Column="0" Text="{x:Static res:Strings.SettingsLanguageLabel}" VerticalAlignment="Center" />
+						<ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding LanguageOptions}" SelectedItem="{Binding SelectedLanguage}" MinWidth="160" />
+					</Grid>
+
+					<StackPanel Orientation="Horizontal" Spacing="12">
+						<Button Content="{x:Static res:Strings.ButtonSaveSettings}" Command="{Binding SaveCommand}" />
+						<TextBlock Text="{Binding StatusMessage}" VerticalAlignment="Center" FontSize="12" Opacity="0.85" />
+					</StackPanel>
+				</StackPanel>
+			</ScrollViewer>
+		</TabItem>
 	</TabControl>
 </Window>

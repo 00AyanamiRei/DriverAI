@@ -63,6 +63,8 @@ public partial class MainViewModel : ViewModelBase
     public BackupsViewModel Backups { get; }
     public HistoryViewModel History { get; }
     public UpdatesViewModel Updates { get; }
+    public DriverStoreViewModel DriverStore { get; }
+    public SettingsViewModel Settings { get; }
 
     public MainViewModel(
          IDriverScanner scanner,
@@ -73,7 +75,9 @@ public partial class MainViewModel : ViewModelBase
          IBackupService backupService,
          DriverRemovalPipeline pipeline,
          IConfirmationService confirmationService,
-         UpdatesViewModel updates)
+         UpdatesViewModel updates,
+         DriverStoreViewModel driverStore,
+         SettingsViewModel settings)
     {
         _scanner = scanner;
         _ipcClient = ipcClient;
@@ -84,6 +88,8 @@ public partial class MainViewModel : ViewModelBase
         _pipeline = pipeline;
         _confirmationService = confirmationService;
         Updates = updates;
+        DriverStore = driverStore;
+        Settings = settings;
 
         CategoryOptions =
         [

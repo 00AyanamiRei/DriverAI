@@ -214,6 +214,15 @@ namespace DriverAI.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Remove Selected.
+        /// </summary>
+        public static string ButtonRemoveSelected {
+            get {
+                return ResourceManager.GetString("ButtonRemoveSelected", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Restore.
         /// </summary>
         public static string ButtonRestore {
@@ -228,6 +237,24 @@ namespace DriverAI.Resources {
         public static string ButtonRollback {
             get {
                 return ResourceManager.GetString("ButtonRollback", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Save Settings.
+        /// </summary>
+        public static string ButtonSaveSettings {
+            get {
+                return ResourceManager.GetString("ButtonSaveSettings", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Scan DriverStore.
+        /// </summary>
+        public static string ButtonScanDriverStore {
+            get {
+                return ResourceManager.GetString("ButtonScanDriverStore", resourceCulture);
             }
         }
         
@@ -324,6 +351,15 @@ namespace DriverAI.Resources {
         public static string FilterDisconnectedOnly {
             get {
                 return ResourceManager.GetString("FilterDisconnectedOnly", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Outdated duplicates only.
+        /// </summary>
+        public static string FilterDuplicatesOnly {
+            get {
+                return ResourceManager.GetString("FilterDuplicatesOnly", resourceCulture);
             }
         }
         
@@ -490,6 +526,87 @@ namespace DriverAI.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Invalid path ({0}). Reverted to default..
+        /// </summary>
+        public static string SettingsBackupPathFallbackWarning {
+            get {
+                return ResourceManager.GetString("SettingsBackupPathFallbackWarning", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Backup Directory.
+        /// </summary>
+        public static string SettingsBackupPathLabel {
+            get {
+                return ResourceManager.GetString("SettingsBackupPathLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Create Pre-Backup before removal.
+        /// </summary>
+        public static string SettingsCreatePreBackup {
+            get {
+                return ResourceManager.GetString("SettingsCreatePreBackup", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Create Restore Point before changes.
+        /// </summary>
+        public static string SettingsCreateRestorePoint {
+            get {
+                return ResourceManager.GetString("SettingsCreateRestorePoint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Language.
+        /// </summary>
+        public static string SettingsLanguageLabel {
+            get {
+                return ResourceManager.GetString("SettingsLanguageLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Minimize to system tray.
+        /// </summary>
+        public static string SettingsMinimizeToTray {
+            get {
+                return ResourceManager.GetString("SettingsMinimizeToTray", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Settings saved..
+        /// </summary>
+        public static string SettingsSaved {
+            get {
+                return ResourceManager.GetString("SettingsSaved", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Theme.
+        /// </summary>
+        public static string SettingsThemeLabel {
+            get {
+                return ResourceManager.GetString("SettingsThemeLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Weekly background update check.
+        /// </summary>
+        public static string SettingsWeeklyBackgroundCheck {
+            get {
+                return ResourceManager.GetString("SettingsWeeklyBackgroundCheck", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Creating backup for {0}....
         /// </summary>
         public static string StatusBackingUp {
@@ -571,6 +688,15 @@ namespace DriverAI.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Loaded {0} package(s)..
+        /// </summary>
+        public static string StatusDriverStoreLoaded {
+            get {
+                return ResourceManager.GetString("StatusDriverStoreLoaded", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Error: .
         /// </summary>
         public static string StatusError {
@@ -630,6 +756,15 @@ namespace DriverAI.Resources {
         public static string StatusScanning {
             get {
                 return ResourceManager.GetString("StatusScanning", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Scanning DriverStore....
+        /// </summary>
+        public static string StatusScanningDriverStore {
+            get {
+                return ResourceManager.GetString("StatusScanningDriverStore", resourceCulture);
             }
         }
         
@@ -706,11 +841,29 @@ namespace DriverAI.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to DriverStore.
+        /// </summary>
+        public static string TabDriverStore {
+            get {
+                return ResourceManager.GetString("TabDriverStore", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to History.
         /// </summary>
         public static string TabHistory {
             get {
                 return ResourceManager.GetString("TabHistory", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Settings.
+        /// </summary>
+        public static string TabSettings {
+            get {
+                return ResourceManager.GetString("TabSettings", resourceCulture);
             }
         }
         
