@@ -17,6 +17,7 @@ public sealed record AppSettings
     public bool WeeklyBackgroundCheck { get; init; }
     public bool MinimizeToTray { get; init; }
     public int CacheRetentionDays { get; init; } = 14;
+    public AiSettings Ai { get; set; } = new();
 
     public static string DefaultBackupPath => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),

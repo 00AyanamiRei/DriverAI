@@ -7,13 +7,15 @@ using DriverAI.Core.Models;
 using DriverAI.Core.Services;
 using DriverAI.Resources;
 using DriverAI.Services;
-using System.Globalization;
 
 namespace DriverAI.ViewModels;
 
 public partial class SettingsViewModel : ViewModelBase
 {
     private readonly ISettingsService _settingsService;
+    private readonly WindowsTaskSchedulerService _taskSchedulerService;
+    private readonly CacheCleanupService _cacheCleanupService = new();
+    private bool _isInitializing;
 
     [ObservableProperty]
     private string _backupPath = AppSettings.DefaultBackupPath;
@@ -45,17 +47,14 @@ public partial class SettingsViewModel : ViewModelBase
     [ObservableProperty]
     private string _statusMessage = Strings.StatusReady;
 
-    private readonly WindowsTaskSchedulerService _taskSchedulerService;
-    private readonly CacheCleanupService _cacheCleanupService = new();
-
     public IReadOnlyList<AppThemeMode> ThemeOptions { get; } =
         [AppThemeMode.System, AppThemeMode.Light, AppThemeMode.Dark];
 
     public IReadOnlyList<string> LanguageOptions { get; } = ["uk", "en"];
 
     public SettingsViewModel(
-    ISettingsService settingsService,
-    WindowsTaskSchedulerService? taskSchedulerService = null)
+        ISettingsService settingsService,
+        WindowsTaskSchedulerService? taskSchedulerService = null)
     {
         _settingsService = settingsService;
         _taskSchedulerService = taskSchedulerService ?? new WindowsTaskSchedulerService();
@@ -63,25 +62,43 @@ public partial class SettingsViewModel : ViewModelBase
 
     public async Task InitializeAsync()
     {
-        var s = await _settingsService.LoadAsync();
-        BackupPath = s.BackupPath;
-        CreateRestorePointBeforeChanges = s.CreateRestorePointBeforeChanges;
-        CreatePreBackupBeforeRemoval = s.CreatePreBackupBeforeRemoval;
-        SelectedTheme = s.Theme;
-        SelectedLanguage = s.Language;
-        WeeklyBackgroundCheck = s.WeeklyBackgroundCheck;
-        MinimizeToTray = s.MinimizeToTray;
-        CacheRetentionDays = s.CacheRetentionDays;
+        _isInitializing = true;
+        try
+        {
+            var s = await _settingsService.LoadAsync();
+            BackupPath = s.BackupPath;
+            CreateRestorePointBeforeChanges = s.CreateRestorePointBeforeChanges;
+            CreatePreBackupBeforeRemoval = s.CreatePreBackupBeforeRemoval;
+            SelectedTheme = s.Theme;
+            SelectedLanguage = s.Language;
+            WeeklyBackgroundCheck = s.WeeklyBackgroundCheck;
+            MinimizeToTray = s.MinimizeToTray;
+            CacheRetentionDays = s.CacheRetentionDays;
 
-        _cacheCleanupService.CleanExpiredCache(CacheRetentionDays);
+            _cacheCleanupService.CleanExpiredCache(CacheRetentionDays);
 
-        ApplyTheme(s.Theme);
-        ApplyLanguage(s.Language);
+            ApplyTheme(s.Theme);
+            ApplyLanguage(s.Language);
+        }
+        finally
+        {
+            _isInitializing = false;
+        }
     }
 
-    partial void OnSelectedThemeChanged(AppThemeMode value) => ApplyTheme(value);
+    partial void OnSelectedThemeChanged(AppThemeMode value)
+    {
+        ApplyTheme(value);
+        if (!_isInitializing)
+            _ = SaveAsync();
+    }
 
-    partial void OnSelectedLanguageChanged(string value) => ApplyLanguage(value);
+    partial void OnSelectedLanguageChanged(string value)
+    {
+        ApplyLanguage(value);
+        if (!_isInitializing)
+            _ = SaveAsync();
+    }
 
     [RelayCommand]
     private async Task SaveAsync()
@@ -89,7 +106,7 @@ public partial class SettingsViewModel : ViewModelBase
         BackupPathWarning = null;
         _cacheCleanupService.CleanExpiredCache(CacheRetentionDays);
 
-        var settings = new AppSettings
+        var settings = _settingsService.Current with
         {
             BackupPath = BackupPath,
             CreateRestorePointBeforeChanges = CreateRestorePointBeforeChanges,

@@ -45,13 +45,20 @@ public sealed partial class AiDiagnosticViewModel : ObservableObject
     [ObservableProperty] private DriverInfo? _activeDriver;
 
     public AiDiagnosticViewModel(
-        AiChatClientManager clientManager,
-        DriverDiagnosticPromptBuilder promptBuilder,
-        ISettingsService settingsService)
+     AiChatClientManager clientManager,
+     DriverDiagnosticPromptBuilder promptBuilder,
+     ISettingsService settingsService)
     {
         _clientManager = clientManager;
         _promptBuilder = promptBuilder;
         _settingsService = settingsService;
+
+        var ai = _settingsService.Current.Ai;
+        _selectedProvider = ai.Provider;
+        _selectedBackend = ai.Backend;
+        _ollamaEndpoint = ai.OllamaEndpoint;
+        _ollamaModel = ai.OllamaModel;
+        _ggufModelPath = ai.GgufModelPath;
     }
 
     private AiSettings BuildAiSettings() => new()
@@ -70,7 +77,11 @@ public sealed partial class AiDiagnosticViewModel : ObservableObject
         StatusMessage = "Restarting AI engine...";
         try
         {
-            await _clientManager.RestartEngineAsync(BuildAiSettings());
+            var aiSettings = BuildAiSettings();
+            _settingsService.Current.Ai = aiSettings;
+            await _settingsService.SaveAsync(_settingsService.Current);
+
+            await _clientManager.RestartEngineAsync(aiSettings);
             StatusMessage = $"Engine ready ({SelectedProvider} / {SelectedBackend}).";
         }
         catch (Exception ex)

@@ -24,32 +24,39 @@
             AvaloniaXamlLoader.Load(this);
         }
 
-        public override void OnFrameworkInitializationCompleted()
+    public override void OnFrameworkInitializationCompleted()
+    {
+        ConfigureLogging();
+
+        var services = new ServiceCollection();
+        ConfigureServices(services);
+        Services = services.BuildServiceProvider();
+
+        if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            ConfigureLogging();
-
-            var services = new ServiceCollection();
-            ConfigureServices(services);
-            Services = services.BuildServiceProvider();
-
-            if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+            var mainWindow = new MainWindow
             {
-                desktop.MainWindow = new MainWindow
-                {
-                    DataContext = Services.GetRequiredService<MainViewModel>()
-                };
+                DataContext = Services.GetRequiredService<MainViewModel>()
+            };
+            desktop.MainWindow = mainWindow;
 
-                desktop.Exit += (_, _) =>
-                {
-                    Log.Information("DriverAI.App shutting down.");
-                    Log.CloseAndFlush();
-                };
-            }
+            mainWindow.Opened += async (_, _) =>
+            {
+                var settingsVm = Services.GetRequiredService<SettingsViewModel>();
+                await settingsVm.InitializeAsync();
+            };
 
-            base.OnFrameworkInitializationCompleted();
+            desktop.Exit += (_, _) =>
+            {
+                Log.Information("DriverAI.App shutting down.");
+                Log.CloseAndFlush();
+            };
         }
 
-        private static void ConfigureLogging()
+        base.OnFrameworkInitializationCompleted();
+    }
+
+    private static void ConfigureLogging()
         {
             var logDirectory = Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
