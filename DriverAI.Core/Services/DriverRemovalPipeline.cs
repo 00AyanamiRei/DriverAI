@@ -12,19 +12,22 @@ public sealed class DriverRemovalPipeline
     private readonly IHistoryService _historyService;
     private readonly ElevatedIpcClient _ipcClient;
     private readonly IPrinterDependencyChecker? _printerChecker;
+    private readonly ISettingsService? _settingsService;
 
     public DriverRemovalPipeline(
         IBackupService backupService,
         IRestorePointService restorePointService,
         IHistoryService historyService,
         ElevatedIpcClient ipcClient,
-        IPrinterDependencyChecker? printerChecker = null)
+        IPrinterDependencyChecker? printerChecker = null,
+        ISettingsService? settingsService = null)
     {
         _backupService = backupService;
         _restorePointService = restorePointService;
         _historyService = historyService;
         _ipcClient = ipcClient;
         _printerChecker = printerChecker;
+        _settingsService = settingsService;
     }
 
     public RemovalDryRunResult PrepareDryRun(DriverInfo driver)
@@ -40,6 +43,9 @@ public sealed class DriverRemovalPipeline
                 WillCreateRestorePoint: false);
         }
 
+        var willBackup = _settingsService?.Current.CreatePreBackupBeforeRemoval ?? true;
+        var willRestorePoint = _settingsService?.Current.CreateRestorePointBeforeChanges ?? true;
+
         if (driver.IsPrinterDriver)
         {
             var dependentPrinters = _printerChecker?.GetDependentPrinters(driver.DeviceName) ?? [];
@@ -48,8 +54,8 @@ public sealed class DriverRemovalPipeline
                 CanRemove: true,
                 BlockReason: null,
                 AffectedDevicesOrPrinters: dependentPrinters,
-                WillCreatePreBackup: true,
-                WillCreateRestorePoint: true);
+                WillCreatePreBackup: willBackup,
+                WillCreateRestorePoint: willRestorePoint);
         }
 
         if (!driver.InfName.StartsWith("oem", StringComparison.OrdinalIgnoreCase))
@@ -68,8 +74,8 @@ public sealed class DriverRemovalPipeline
             CanRemove: true,
             BlockReason: null,
             AffectedDevicesOrPrinters: [driver.DeviceName],
-            WillCreatePreBackup: true,
-            WillCreateRestorePoint: true);
+            WillCreatePreBackup: willBackup,
+            WillCreateRestorePoint: willRestorePoint);
     }
 
     public async Task<RemovalExecutionResult> ExecuteRemovalAsync(
@@ -86,35 +92,45 @@ public sealed class DriverRemovalPipeline
                 Message: dryRun.BlockReason);
         }
 
-        // 1. Pre-backup (обов'язковий перед видаленням)
-        progress?.Report(new OperationProgress(10, $"Creating pre-removal backup for {driver.InfName}..."));
-        DriverBackupInfo backup;
-        try
+        var shouldBackup = _settingsService?.Current.CreatePreBackupBeforeRemoval ?? true;
+        var shouldCreateRestorePoint = _settingsService?.Current.CreateRestorePointBeforeChanges ?? true;
+
+        // 1. Pre-backup (якщо увімкнено в налаштуваннях)
+        DriverBackupInfo? backup = null;
+        if (shouldBackup)
         {
-            backup = await _backupService.CreateBackupAsync(driver, progress, ct);
-        }
-        catch (Exception ex)
-        {
-            return new RemovalExecutionResult(
-                DriverOperationStatus.Failed,
-                Message: $"Pre-backup failed: {ex.Message}");
+            progress?.Report(new OperationProgress(10, $"Creating pre-removal backup for {driver.InfName}..."));
+            try
+            {
+                backup = await _backupService.CreateBackupAsync(driver, progress, ct);
+            }
+            catch (Exception ex)
+            {
+                return new RemovalExecutionResult(
+                    DriverOperationStatus.Failed,
+                    Message: $"Pre-backup failed: {ex.Message}");
+            }
         }
 
-        // 2. Restore Point
-        progress?.Report(new OperationProgress(40, "Creating Windows System Restore Point..."));
-        var rpStatus = await _restorePointService.CreateRestorePointAsync(
-            $"DriverAI: Remove {driver.DeviceName} ({driver.InfName})",
-            ct);
-
-        if (rpStatus is RestorePointStatus.FrequencyLimitReached or RestorePointStatus.ProtectionDisabled
-            && restorePointPolicy == RestorePointPolicy.Require)
+        // 2. Restore Point (якщо увімкнено в налаштуваннях)
+        var rpStatus = RestorePointStatus.Created;
+        if (shouldCreateRestorePoint)
         {
-            return new RemovalExecutionResult(
-                DriverOperationStatus.RequiresUserDecision,
-                RestorePointStatus: rpStatus,
-                Message: rpStatus == RestorePointStatus.FrequencyLimitReached
-                    ? "A restore point was already created in the last 24 hours."
-                    : "System Protection is disabled on this drive.");
+            progress?.Report(new OperationProgress(40, "Creating Windows System Restore Point..."));
+            rpStatus = await _restorePointService.CreateRestorePointAsync(
+                $"DriverAI: Remove {driver.DeviceName} ({driver.InfName})",
+                ct);
+
+            if (rpStatus is RestorePointStatus.FrequencyLimitReached or RestorePointStatus.ProtectionDisabled
+                && restorePointPolicy == RestorePointPolicy.Require)
+            {
+                return new RemovalExecutionResult(
+                    DriverOperationStatus.RequiresUserDecision,
+                    RestorePointStatus: rpStatus,
+                    Message: rpStatus == RestorePointStatus.FrequencyLimitReached
+                        ? "A restore point was already created in the last 24 hours."
+                        : "System Protection is disabled on this drive.");
+            }
         }
 
         // 3. Виконання видалення
@@ -135,7 +151,7 @@ public sealed class DriverRemovalPipeline
             DeviceName: driver.DeviceName,
             InfName: driver.InfName,
             IsPrinterDriver: driver.IsPrinterDriver,
-            BackupId: backup.BackupId,
+            BackupId: backup?.BackupId,
             RestorePointStatus: rpStatus,
             Status: opStatus,
             ErrorMessage: response.Success ? null : response.Message);

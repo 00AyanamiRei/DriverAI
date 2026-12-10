@@ -282,6 +282,9 @@ Proceed with driver removal?</value>
   <data name="SettingsBackupPathLabel" xml:space="preserve">
     <value>Backup Directory</value>
   </data>
+  <data name="SettingsCacheRetentionLabel" xml:space="preserve">
+    <value>Cache retention (days)</value>
+  </data>
   <data name="SettingsCreatePreBackup" xml:space="preserve">
     <value>Create Pre-Backup before removal</value>
   </data>

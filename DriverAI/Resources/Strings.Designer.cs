@@ -544,6 +544,15 @@ namespace DriverAI.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Cache retention (days).
+        /// </summary>
+        public static string SettingsCacheRetentionLabel {
+            get {
+                return ResourceManager.GetString("SettingsCacheRetentionLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Create Pre-Backup before removal.
         /// </summary>
         public static string SettingsCreatePreBackup {

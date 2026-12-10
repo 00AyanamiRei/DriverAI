@@ -2,36 +2,37 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:DriverAI.ViewModels"
         xmlns:res="using:DriverAI.Resources"
+        xmlns:services="using:DriverAI.Services"
         x:Class="DriverAI.Views.MainWindow"
         x:DataType="vm:MainViewModel"
-        Title="{x:Static res:Strings.AppTitle}"
+        Title="{Binding [AppTitle], Source={x:Static services:LocalizationService.Instance}}"
         Width="1000" Height="650">
 
 	<TabControl Margin="8">
 		<!-- Вкладка 1: Драйвери -->
-		<TabItem Header="{x:Static res:Strings.TabDrivers}">
+		<TabItem Header="{Binding [TabDrivers], Source={x:Static services:LocalizationService.Instance}}">
 			<Grid RowDefinitions="Auto,Auto,*,Auto" Margin="8" RowSpacing="10">
 				<!-- Верхня панель -->
 				<Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
 					<Button Grid.Column="0"
-							Content="{x:Static res:Strings.ScanButton}"
+							Content="{Binding [ScanButton], Source={x:Static services:LocalizationService.Instance}}"
 							Command="{Binding ScanCommand}"
 							IsEnabled="{Binding !IsScanning}" />
-					<Button Grid.Column="2" 
-							Content="{x:Static res:Strings.ButtonBackupAll}" 
+					<Button Grid.Column="2"
+							Content="{Binding [ButtonBackupAll], Source={x:Static services:LocalizationService.Instance}}"
 							Command="{Binding BackupAllThirdPartyCommand}" />
 					<TextBox Grid.Column="1"
-							 PlaceholderText="{x:Static res:Strings.SearchWatermark}"
+							 PlaceholderText="{Binding [SearchWatermark], Source={x:Static services:LocalizationService.Instance}}"
 							 Text="{Binding SearchText}" />
 				</Grid>
 
 				<!-- Панель фільтрів -->
 				<WrapPanel Grid.Row="1" Orientation="Horizontal" ItemSpacing="12" LineSpacing="6">
-					<CheckBox Content="{x:Static res:Strings.FilterErrorsOnly}"
+					<CheckBox Content="{Binding [FilterErrorsOnly], Source={x:Static services:LocalizationService.Instance}}"
 							  IsChecked="{Binding ShowErrorsOnly}" />
-					<CheckBox Content="{x:Static res:Strings.FilterUnsignedOnly}"
+					<CheckBox Content="{Binding [FilterUnsignedOnly], Source={x:Static services:LocalizationService.Instance}}"
 							  IsChecked="{Binding ShowUnsignedOnly}" />
-					<CheckBox Content="{x:Static res:Strings.FilterDisconnectedOnly}"
+					<CheckBox Content="{Binding [FilterDisconnectedOnly], Source={x:Static services:LocalizationService.Instance}}"
 							  IsChecked="{Binding ShowDisconnectedOnly}" />
 
 					<ComboBox ItemsSource="{Binding CategoryOptions}"
@@ -76,38 +77,38 @@
 						<StackPanel Spacing="6" IsVisible="{Binding SelectedDriver, Converter={x:Static ObjectConverters.IsNotNull}}">
 							<TextBlock Text="{Binding SelectedDriver.DeviceName}" FontSize="16" FontWeight="Bold" TextWrapping="Wrap" />
 							<TextBlock>
-								<Run Text="{x:Static res:Strings.LabelManufacturer}" />
+								<Run Text="{Binding [LabelManufacturer], Source={x:Static services:LocalizationService.Instance}}" />
 								<Run Text="{Binding SelectedDriver.Manufacturer}" />
 							</TextBlock>
 							<TextBlock>
-								<Run Text="{x:Static res:Strings.LabelVersion}" />
+								<Run Text="{Binding [LabelVersion], Source={x:Static services:LocalizationService.Instance}}" />
 								<Run Text="{Binding SelectedDriver.DriverVersion}" />
 							</TextBlock>
 							<TextBlock>
-								<Run Text="{x:Static res:Strings.LabelDate}" />
+								<Run Text="{Binding [LabelDate], Source={x:Static services:LocalizationService.Instance}}" />
 								<Run Text="{Binding SelectedDriver.DriverDate}" />
 							</TextBlock>
 							<TextBlock>
-								<Run Text="{x:Static res:Strings.LabelCategory}" />
+								<Run Text="{Binding [LabelCategory], Source={x:Static services:LocalizationService.Instance}}" />
 								<Run Text="{Binding SelectedDriver.Category}" />
 							</TextBlock>
 							<TextBlock>
-								<Run Text="{x:Static res:Strings.LabelInf}" />
+								<Run Text="{Binding [LabelInf], Source={x:Static services:LocalizationService.Instance}}" />
 								<Run Text="{Binding SelectedDriver.InfName}" />
 							</TextBlock>
 							<TextBlock>
-								<Run Text="{x:Static res:Strings.LabelSigned}" />
+								<Run Text="{Binding [LabelSigned], Source={x:Static services:LocalizationService.Instance}}" />
 								<Run Text="{Binding SelectedDriver.IsSigned}" />
 							</TextBlock>
 							<TextBlock>
-								<Run Text="{x:Static res:Strings.LabelErrorCode}" />
+								<Run Text="{Binding [LabelErrorCode], Source={x:Static services:LocalizationService.Instance}}" />
 								<Run Text="{Binding SelectedDriver.ErrorCode}" />
 							</TextBlock>
-							
-							<Button Content="{x:Static res:Strings.ButtonBackup}"
-									Command="{Binding BackupSelectedDriverCommand}" 
+
+							<Button Content="{Binding [ButtonBackup], Source={x:Static services:LocalizationService.Instance}}"
+									Command="{Binding BackupSelectedDriverCommand}"
 									Margin="0,12,0,0" />
-							<Button Content="{x:Static res:Strings.RemoveDriverButton}"
+							<Button Content="{Binding [RemoveDriverButton], Source={x:Static services:LocalizationService.Instance}}"
 									Command="{Binding RemoveSelectedDriverCommand}"
 									Margin="0,12,0,0" />
 							<TextBlock Text="{Binding RemoveDisabledReason}"
@@ -125,12 +126,12 @@
 		</TabItem>
 
 		<!-- Вкладка 2: Бекапи -->
-		<TabItem Header="{x:Static res:Strings.TabBackups}" DataContext="{Binding Backups}" x:DataType="vm:BackupsViewModel">
+		<TabItem Header="{Binding [TabBackups], Source={x:Static services:LocalizationService.Instance}}" DataContext="{Binding Backups}" x:DataType="vm:BackupsViewModel">
 			<Grid RowDefinitions="Auto,*,Auto" Margin="8" RowSpacing="10">
 				<StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="8">
-					<Button Content="{x:Static res:Strings.ButtonRefresh}" Command="{Binding RefreshCommand}" />
-					<Button Content="{x:Static res:Strings.ButtonRestore}" Command="{Binding RestoreCommand}" />
-					<Button Content="{x:Static res:Strings.ButtonDelete}" Command="{Binding DeleteCommand}" />
+					<Button Content="{Binding [ButtonRefresh], Source={x:Static services:LocalizationService.Instance}}" Command="{Binding RefreshCommand}" />
+					<Button Content="{Binding [ButtonRestore], Source={x:Static services:LocalizationService.Instance}}" Command="{Binding RestoreCommand}" />
+					<Button Content="{Binding [ButtonDelete], Source={x:Static services:LocalizationService.Instance}}" Command="{Binding DeleteCommand}" />
 				</StackPanel>
 
 				<ListBox Grid.Row="1"
@@ -167,12 +168,13 @@
 				</StackPanel>
 			</Grid>
 		</TabItem>
+
 		<!-- Вкладка 3: Історія -->
-		<TabItem Header="{x:Static res:Strings.TabHistory}" DataContext="{Binding History}" x:DataType="vm:HistoryViewModel">
+		<TabItem Header="{Binding [TabHistory], Source={x:Static services:LocalizationService.Instance}}" DataContext="{Binding History}" x:DataType="vm:HistoryViewModel">
 			<Grid RowDefinitions="Auto,*,Auto" Margin="8" RowSpacing="10">
 				<StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="8">
-					<Button Content="{x:Static res:Strings.ButtonRefresh}" Command="{Binding LoadHistoryCommand}" />
-					<Button Content="{x:Static res:Strings.ButtonRollback}" Command="{Binding RollbackSelectedCommand}" />
+					<Button Content="{Binding [ButtonRefresh], Source={x:Static services:LocalizationService.Instance}}" Command="{Binding LoadHistoryCommand}" />
+					<Button Content="{Binding [ButtonRollback], Source={x:Static services:LocalizationService.Instance}}" Command="{Binding RollbackSelectedCommand}" />
 				</StackPanel>
 
 				<ListBox Grid.Row="1"
@@ -206,14 +208,15 @@
 				<TextBlock Grid.Row="2" Text="{Binding StatusMessage}" FontSize="12" Opacity="0.85" />
 			</Grid>
 		</TabItem>
+
 		<!-- Вкладка 4: Оновлення -->
-		<TabItem Header="{x:Static res:Strings.TabUpdates}" DataContext="{Binding Updates}" x:DataType="vm:UpdatesViewModel">
+		<TabItem Header="{Binding [TabUpdates], Source={x:Static services:LocalizationService.Instance}}" DataContext="{Binding Updates}" x:DataType="vm:UpdatesViewModel">
 			<Grid RowDefinitions="Auto,*,Auto" Margin="8" RowSpacing="10">
 				<StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="8">
-					<Button Content="{x:Static res:Strings.ButtonSearchUpdates}" Command="{Binding SearchUpdatesCommand}" />
-					<Button Content="{x:Static res:Strings.ButtonInstallUpdate}" Command="{Binding InstallSelectedCommand}" />
-					<Button Content="{x:Static res:Strings.ButtonUpdateAll}" Command="{Binding UpdateAllCommand}" />
-					<Button Content="{x:Static res:Strings.ButtonIgnoreUpdate}" Command="{Binding IgnoreSelectedCommand}" />
+					<Button Content="{Binding [ButtonSearchUpdates], Source={x:Static services:LocalizationService.Instance}}" Command="{Binding SearchUpdatesCommand}" />
+					<Button Content="{Binding [ButtonInstallUpdate], Source={x:Static services:LocalizationService.Instance}}" Command="{Binding InstallSelectedCommand}" />
+					<Button Content="{Binding [ButtonUpdateAll], Source={x:Static services:LocalizationService.Instance}}" Command="{Binding UpdateAllCommand}" />
+					<Button Content="{Binding [ButtonIgnoreUpdate], Source={x:Static services:LocalizationService.Instance}}" Command="{Binding IgnoreSelectedCommand}" />
 				</StackPanel>
 
 				<ListBox Grid.Row="1"
@@ -250,13 +253,14 @@
 				</StackPanel>
 			</Grid>
 		</TabItem>
+
 		<!-- Вкладка 5: DriverStore -->
-		<TabItem Header="{x:Static res:Strings.TabDriverStore}" DataContext="{Binding DriverStore}" x:DataType="vm:DriverStoreViewModel">
+		<TabItem Header="{Binding [TabDriverStore], Source={x:Static services:LocalizationService.Instance}}" DataContext="{Binding DriverStore}" x:DataType="vm:DriverStoreViewModel">
 			<Grid RowDefinitions="Auto,*,Auto" Margin="8" RowSpacing="10">
 				<StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="12">
-					<Button Content="{x:Static res:Strings.ButtonScanDriverStore}" Command="{Binding LoadPackagesCommand}" />
-					<Button Content="{x:Static res:Strings.ButtonRemoveSelected}" Command="{Binding RemoveSelectedCommand}" />
-					<CheckBox Content="{x:Static res:Strings.FilterDuplicatesOnly}"
+					<Button Content="{Binding [ButtonScanDriverStore], Source={x:Static services:LocalizationService.Instance}}" Command="{Binding LoadPackagesCommand}" />
+					<Button Content="{Binding [ButtonRemoveSelected], Source={x:Static services:LocalizationService.Instance}}" Command="{Binding RemoveSelectedCommand}" />
+					<CheckBox Content="{Binding [FilterDuplicatesOnly], Source={x:Static services:LocalizationService.Instance}}"
 							  IsChecked="{Binding ShowDuplicatesOnly}"
 							  VerticalAlignment="Center" />
 				</StackPanel>
@@ -281,31 +285,42 @@
 		</TabItem>
 
 		<!-- Вкладка 6: Налаштування -->
-		<TabItem Header="{x:Static res:Strings.TabSettings}" DataContext="{Binding Settings}" x:DataType="vm:SettingsViewModel">
+		<TabItem Header="{Binding [TabSettings], Source={x:Static services:LocalizationService.Instance}}" DataContext="{Binding Settings}" x:DataType="vm:SettingsViewModel">
 			<ScrollViewer Margin="8">
 				<StackPanel Spacing="12" MaxWidth="620" HorizontalAlignment="Left">
-					<TextBlock Text="{x:Static res:Strings.SettingsBackupPathLabel}" FontWeight="SemiBold" />
+					<TextBlock Text="{Binding [SettingsBackupPathLabel], Source={x:Static services:LocalizationService.Instance}}" FontWeight="SemiBold" />
 					<TextBox Text="{Binding BackupPath}" />
 					<TextBlock Text="{Binding BackupPathWarning}"
 							   Foreground="OrangeRed"
 							   TextWrapping="Wrap"
 							   IsVisible="{Binding BackupPathWarning, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
 
-					<CheckBox Content="{x:Static res:Strings.SettingsCreateRestorePoint}" IsChecked="{Binding CreateRestorePointBeforeChanges}" />
-					<CheckBox Content="{x:Static res:Strings.SettingsCreatePreBackup}" IsChecked="{Binding CreatePreBackupBeforeRemoval}" />
-					<CheckBox Content="{x:Static res:Strings.SettingsWeeklyBackgroundCheck}" IsChecked="{Binding WeeklyBackgroundCheck}" />
-					<CheckBox Content="{x:Static res:Strings.SettingsMinimizeToTray}" IsChecked="{Binding MinimizeToTray}" />
+					<CheckBox Content="{Binding [SettingsCreateRestorePoint], Source={x:Static services:LocalizationService.Instance}}" IsChecked="{Binding CreateRestorePointBeforeChanges}" />
+					<CheckBox Content="{Binding [SettingsCreatePreBackup], Source={x:Static services:LocalizationService.Instance}}" IsChecked="{Binding CreatePreBackupBeforeRemoval}" />
+					<CheckBox Content="{Binding [SettingsWeeklyBackgroundCheck], Source={x:Static services:LocalizationService.Instance}}" IsChecked="{Binding WeeklyBackgroundCheck}" />
+					<CheckBox Content="{Binding [SettingsMinimizeToTray], Source={x:Static services:LocalizationService.Instance}}" IsChecked="{Binding MinimizeToTray}" />
 
-					<Grid ColumnDefinitions="Auto,*" ColumnSpacing="12" RowDefinitions="Auto,Auto" RowSpacing="8">
-						<TextBlock Grid.Row="0" Grid.Column="0" Text="{x:Static res:Strings.SettingsThemeLabel}" VerticalAlignment="Center" />
+					<Grid ColumnDefinitions="Auto,*" ColumnSpacing="12" RowDefinitions="Auto,Auto,Auto" RowSpacing="8">
+						<TextBlock Grid.Row="0" Grid.Column="0" Text="{Binding [SettingsThemeLabel], Source={x:Static services:LocalizationService.Instance}}" VerticalAlignment="Center" />
 						<ComboBox Grid.Row="0" Grid.Column="1" ItemsSource="{Binding ThemeOptions}" SelectedItem="{Binding SelectedTheme}" MinWidth="160" />
 
-						<TextBlock Grid.Row="1" Grid.Column="0" Text="{x:Static res:Strings.SettingsLanguageLabel}" VerticalAlignment="Center" />
+						<TextBlock Grid.Row="1" Grid.Column="0" Text="{Binding [SettingsLanguageLabel], Source={x:Static services:LocalizationService.Instance}}" VerticalAlignment="Center" />
 						<ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding LanguageOptions}" SelectedItem="{Binding SelectedLanguage}" MinWidth="160" />
+
+						<TextBlock Grid.Row="2" Grid.Column="0"
+								   Text="{Binding [SettingsCacheRetentionLabel], Source={x:Static services:LocalizationService.Instance}}"
+								   VerticalAlignment="Center" />
+						<NumericUpDown Grid.Row="2" Grid.Column="1"
+									   Value="{Binding CacheRetentionDays}"
+									   Minimum="1"
+									   Maximum="365"
+									   Increment="1"
+									   FormatString="0"
+									   MinWidth="160" />
 					</Grid>
 
 					<StackPanel Orientation="Horizontal" Spacing="12">
-						<Button Content="{x:Static res:Strings.ButtonSaveSettings}" Command="{Binding SaveCommand}" />
+						<Button Content="{Binding [ButtonSaveSettings], Source={x:Static services:LocalizationService.Instance}}" Command="{Binding SaveCommand}" />
 						<TextBlock Text="{Binding StatusMessage}" VerticalAlignment="Center" FontSize="12" Opacity="0.85" />
 					</StackPanel>
 				</StackPanel>

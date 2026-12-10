@@ -6,6 +6,7 @@ using DriverAI.Core.Interfaces;
 using DriverAI.Core.Models;
 using DriverAI.Core.Services;
 using DriverAI.Resources;
+using DriverAI.Services;
 using System.Globalization;
 
 namespace DriverAI.ViewModels;
@@ -45,6 +46,7 @@ public partial class SettingsViewModel : ViewModelBase
     private string _statusMessage = Strings.StatusReady;
 
     private readonly WindowsTaskSchedulerService _taskSchedulerService;
+    private readonly CacheCleanupService _cacheCleanupService = new();
 
     public IReadOnlyList<AppThemeMode> ThemeOptions { get; } =
         [AppThemeMode.System, AppThemeMode.Light, AppThemeMode.Dark];
@@ -71,6 +73,8 @@ public partial class SettingsViewModel : ViewModelBase
         MinimizeToTray = s.MinimizeToTray;
         CacheRetentionDays = s.CacheRetentionDays;
 
+        _cacheCleanupService.CleanExpiredCache(CacheRetentionDays);
+
         ApplyTheme(s.Theme);
         ApplyLanguage(s.Language);
     }
@@ -83,6 +87,7 @@ public partial class SettingsViewModel : ViewModelBase
     private async Task SaveAsync()
     {
         BackupPathWarning = null;
+        _cacheCleanupService.CleanExpiredCache(CacheRetentionDays);
 
         var settings = new AppSettings
         {
@@ -127,9 +132,6 @@ public partial class SettingsViewModel : ViewModelBase
 
     public static void ApplyLanguage(string lang)
     {
-        var culture = new CultureInfo(lang is "en" ? "en-US" : "uk-UA");
-        CultureInfo.CurrentUICulture = culture;
-        CultureInfo.DefaultThreadCurrentUICulture = culture;
-        Strings.Culture = culture;
+        LocalizationService.Instance.SetLanguage(lang);
     }
 }
