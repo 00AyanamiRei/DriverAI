@@ -5,6 +5,7 @@ using DriverAI.Core.Interfaces;
 using DriverAI.Core.Ipc;
 using DriverAI.Core.Security;
 using DriverAI.Core.Services;
+using DriverAI.Core.Services.Ai;
 using DriverAI.Services;
 using DriverAI.Services.Proxies;
 using DriverAI.ViewModels;
@@ -104,6 +105,11 @@ public partial class App : Application
         services.AddSingleton<DriverStoreService>();
         services.AddSingleton<DriverStoreViewModel>();
         services.AddSingleton<SettingsViewModel>();
+
+        services.AddSingleton<HardwareIdsDatabase>();
+        services.AddSingleton<DriverDiagnosticPromptBuilder>();
+        services.AddSingleton<AiChatClientManager>();
+        services.AddSingleton<AiDiagnosticViewModel>();
 
         // ViewModels
         services.AddTransient<MainViewModel>();

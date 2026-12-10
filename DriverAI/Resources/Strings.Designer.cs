@@ -61,6 +61,15 @@ namespace DriverAI.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Ask about this driver or error code....
+        /// </summary>
+        public static string AiInputPlaceholder {
+            get {
+                return ResourceManager.GetString("AiInputPlaceholder", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to DriverAI — Driver Manager.
         /// </summary>
         public static string AppTitle {
@@ -142,6 +151,15 @@ namespace DriverAI.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Ask AI.
+        /// </summary>
+        public static string ButtonAskAi {
+            get {
+                return ResourceManager.GetString("ButtonAskAi", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Backup Driver.
         /// </summary>
         public static string ButtonBackup {
@@ -165,6 +183,15 @@ namespace DriverAI.Resources {
         public static string ButtonCancel {
             get {
                 return ResourceManager.GetString("ButtonCancel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Clear.
+        /// </summary>
+        public static string ButtonClearChat {
+            get {
+                return ResourceManager.GetString("ButtonClearChat", resourceCulture);
             }
         }
         
@@ -223,6 +250,15 @@ namespace DriverAI.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Restart Engine.
+        /// </summary>
+        public static string ButtonRestartEngine {
+            get {
+                return ResourceManager.GetString("ButtonRestartEngine", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Restore.
         /// </summary>
         public static string ButtonRestore {
@@ -264,6 +300,15 @@ namespace DriverAI.Resources {
         public static string ButtonSearchUpdates {
             get {
                 return ResourceManager.GetString("ButtonSearchUpdates", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Send.
+        /// </summary>
+        public static string ButtonSend {
+            get {
+                return ResourceManager.GetString("ButtonSend", resourceCulture);
             }
         }
         
@@ -828,6 +873,15 @@ namespace DriverAI.Resources {
         public static string StatusUpdatesFound {
             get {
                 return ResourceManager.GetString("StatusUpdatesFound", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to AI Diagnostic.
+        /// </summary>
+        public static string TabAiDiagnostic {
+            get {
+                return ResourceManager.GetString("TabAiDiagnostic", resourceCulture);
             }
         }
         

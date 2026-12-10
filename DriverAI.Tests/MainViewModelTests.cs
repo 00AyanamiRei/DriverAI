@@ -6,6 +6,7 @@ using DriverAI.ViewModels;
 using Microsoft.Extensions.Logging.Abstractions;
 using DriverAI.Core.Security;
 using Xunit;
+using DriverAI.Core.Services.Ai;
 
 namespace DriverAI.Tests;
 
@@ -29,7 +30,14 @@ public sealed class MainViewModelTests
                       restorePointService,
                       confirmationService);
         var driverStore = new DriverStoreViewModel(new DriverStoreService(), pipeline, confirmationService);
-        var settings = new SettingsViewModel(new JsonSettingsService(new PathSecurityValidator(new WindowsFileSecurityReader())));
+        // var settings = new SettingsViewModel(new JsonSettingsService(new PathSecurityValidator(new WindowsFileSecurityReader())));
+
+        var settingsService = new JsonSettingsService(new PathSecurityValidator(new WindowsFileSecurityReader()));
+        var settings = new SettingsViewModel(settingsService);
+        var aiDiagnostic = new AiDiagnosticViewModel(
+            new AiChatClientManager(),
+            new DriverDiagnosticPromptBuilder(new HardwareIdsDatabase()),
+            settingsService);
 
         return new MainViewModel(
             scanner,
@@ -42,7 +50,8 @@ public sealed class MainViewModelTests
             confirmationService,
             updates,
             driverStore,
-            settings);
+            settings,
+            aiDiagnostic);
     }
 
     private static List<DriverInfo> CreateSampleDrivers() =>

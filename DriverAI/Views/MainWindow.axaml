@@ -8,7 +8,7 @@
         Title="{Binding [AppTitle], Source={x:Static services:LocalizationService.Instance}}"
         Width="1000" Height="650">
 
-	<TabControl Margin="8">
+	<TabControl Margin="8" SelectedIndex="{Binding SelectedTabIndex}">
 		<!-- Вкладка 1: Драйвери -->
 		<TabItem Header="{Binding [TabDrivers], Source={x:Static services:LocalizationService.Instance}}">
 			<Grid RowDefinitions="Auto,Auto,*,Auto" Margin="8" RowSpacing="10">
@@ -111,6 +111,9 @@
 							<Button Content="{Binding [RemoveDriverButton], Source={x:Static services:LocalizationService.Instance}}"
 									Command="{Binding RemoveSelectedDriverCommand}"
 									Margin="0,12,0,0" />
+							<Button Content="{Binding [ButtonAskAi], Source={x:Static services:LocalizationService.Instance}}"
+									Command="{Binding AskAiCommand}"
+									Margin="0,8,0,0" />
 							<TextBlock Text="{Binding RemoveDisabledReason}"
 									   IsVisible="{Binding RemoveDisabledReason, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
 									   FontSize="12"
@@ -325,6 +328,53 @@
 					</StackPanel>
 				</StackPanel>
 			</ScrollViewer>
+		</TabItem>
+		<!-- Вкладка 7: AI-Діагностика -->
+		<TabItem Header="{Binding [TabAiDiagnostic], Source={x:Static services:LocalizationService.Instance}}"
+				 DataContext="{Binding AiDiagnostic}"
+				 x:DataType="vm:AiDiagnosticViewModel">
+			<Grid RowDefinitions="Auto,*,Auto,Auto" Margin="8" RowSpacing="10">
+				<!-- Панель налаштувань движка -->
+				<WrapPanel Grid.Row="0" Orientation="Horizontal" ItemSpacing="10" LineSpacing="6">
+					<ComboBox ItemsSource="{Binding ProviderOptions}" SelectedItem="{Binding SelectedProvider}" MinWidth="120" />
+					<ComboBox ItemsSource="{Binding BackendOptions}" SelectedItem="{Binding SelectedBackend}" MinWidth="100" />
+					<TextBox Text="{Binding OllamaEndpoint}" PlaceholderText="http://localhost:11434" MinWidth="180" />
+					<TextBox Text="{Binding OllamaModel}" PlaceholderText="llama3.2" MinWidth="120" />
+					<TextBox Text="{Binding GgufModelPath}" PlaceholderText="Path to .gguf model" MinWidth="200" />
+					<Button Content="{Binding [ButtonRestartEngine], Source={x:Static services:LocalizationService.Instance}}"
+							Command="{Binding RestartEngineCommand}"
+							IsEnabled="{Binding !IsBusy}" />
+					<Button Content="{Binding [ButtonClearChat], Source={x:Static services:LocalizationService.Instance}}"
+							Command="{Binding ClearChatCommand}" />
+				</WrapPanel>
+
+				<!-- Чат -->
+				<ListBox Grid.Row="1" ItemsSource="{Binding Messages}">
+					<ListBox.ItemTemplate>
+						<DataTemplate>
+							<Border Padding="8" Margin="0,4" CornerRadius="6" BorderBrush="Gray" BorderThickness="1">
+								<StackPanel Spacing="4">
+									<TextBlock Text="{Binding Role}" FontWeight="Bold" FontSize="12" Opacity="0.7" />
+									<TextBlock Text="{Binding Content}" TextWrapping="Wrap" />
+								</StackPanel>
+							</Border>
+						</DataTemplate>
+					</ListBox.ItemTemplate>
+				</ListBox>
+
+				<!-- Ввід -->
+				<Grid Grid.Row="2" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+					<TextBox Grid.Column="0"
+							 Text="{Binding UserInput}"
+							 PlaceholderText="{Binding [AiInputPlaceholder], Source={x:Static services:LocalizationService.Instance}}" />
+					<Button Grid.Column="1"
+							Content="{Binding [ButtonSend], Source={x:Static services:LocalizationService.Instance}}"
+							Command="{Binding SendCommand}"
+							IsEnabled="{Binding !IsBusy}" />
+				</Grid>
+
+				<TextBlock Grid.Row="3" Text="{Binding StatusMessage}" FontSize="12" Opacity="0.8" />
+			</Grid>
 		</TabItem>
 	</TabControl>
 </Window>

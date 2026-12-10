@@ -57,6 +57,8 @@ public partial class MainViewModel : ViewModelBase
 
     [ObservableProperty]
     private AgeFilterOption _selectedAge;
+    [ObservableProperty]
+    private int _selectedTabIndex;
 
     public IReadOnlyList<CategoryFilterOption> CategoryOptions { get; }
     public IReadOnlyList<AgeFilterOption> AgeOptions { get; }
@@ -65,6 +67,7 @@ public partial class MainViewModel : ViewModelBase
     public UpdatesViewModel Updates { get; }
     public DriverStoreViewModel DriverStore { get; }
     public SettingsViewModel Settings { get; }
+    public AiDiagnosticViewModel AiDiagnostic { get; }
 
     public MainViewModel(
          IDriverScanner scanner,
@@ -77,7 +80,8 @@ public partial class MainViewModel : ViewModelBase
          IConfirmationService confirmationService,
          UpdatesViewModel updates,
          DriverStoreViewModel driverStore,
-         SettingsViewModel settings)
+         SettingsViewModel settings,
+         AiDiagnosticViewModel aiDiagnostic)
     {
         _scanner = scanner;
         _ipcClient = ipcClient;
@@ -90,6 +94,7 @@ public partial class MainViewModel : ViewModelBase
         Updates = updates;
         DriverStore = driverStore;
         Settings = settings;
+        AiDiagnostic = aiDiagnostic;
 
         CategoryOptions =
         [
@@ -309,5 +314,15 @@ public partial class MainViewModel : ViewModelBase
             StatusText = string.Format(Strings.StatusError, ex.Message);
             _logger.LogError(ex, "Failed to backup all third-party drivers.");
         }
+    }
+
+    [RelayCommand]
+    private async Task AskAiAsync()
+    {
+        if (SelectedDriver is null)
+            return;
+
+        SelectedTabIndex = 6; // Індекс вкладки "AI-Діагностика"
+        await AiDiagnostic.AskAboutDriverAsync(SelectedDriver);
     }
 }

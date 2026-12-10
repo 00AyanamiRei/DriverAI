@@ -117,6 +117,9 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="AiInputPlaceholder" xml:space="preserve">
+    <value>Ask about this driver or error code...</value>
+  </data>
   <data name="AppTitle" xml:space="preserve">
     <value>DriverAI — Driver Manager</value>
   </data>
@@ -144,6 +147,9 @@
   <data name="BackupsLoading" xml:space="preserve">
     <value>Loading backups...</value>
   </data>
+  <data name="ButtonAskAi" xml:space="preserve">
+    <value>Ask AI</value>
+  </data>
   <data name="ButtonBackup" xml:space="preserve">
     <value>Backup Driver</value>
   </data>
@@ -152,6 +158,9 @@
   </data>
   <data name="ButtonCancel" xml:space="preserve">
     <value>Cancel</value>
+  </data>
+  <data name="ButtonClearChat" xml:space="preserve">
+    <value>Clear</value>
   </data>
   <data name="ButtonContinue" xml:space="preserve">
     <value>Continue</value>
@@ -171,6 +180,9 @@
   <data name="ButtonRemoveSelected" xml:space="preserve">
     <value>Remove Selected</value>
   </data>
+  <data name="ButtonRestartEngine" xml:space="preserve">
+    <value>Restart Engine</value>
+  </data>
   <data name="ButtonRestore" xml:space="preserve">
     <value>Restore</value>
   </data>
@@ -185,6 +197,9 @@
   </data>
   <data name="ButtonSearchUpdates" xml:space="preserve">
     <value>Check for Updates</value>
+  </data>
+  <data name="ButtonSend" xml:space="preserve">
+    <value>Send</value>
   </data>
   <data name="ButtonUpdateAll" xml:space="preserve">
     <value>Update All</value>
@@ -377,6 +392,9 @@ Proceed with driver removal?</value>
   </data>
   <data name="StatusUpdatesFound" xml:space="preserve">
     <value>Found {0} driver update(s).</value>
+  </data>
+  <data name="TabAiDiagnostic" xml:space="preserve">
+    <value>AI Diagnostic</value>
   </data>
   <data name="TabBackups" xml:space="preserve">
     <value>Backups</value>
