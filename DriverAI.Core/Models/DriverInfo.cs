@@ -21,4 +21,9 @@ public sealed record DriverInfo
     public int? ErrorCode { get; init; }
     public bool IsDisconnected { get; init; }
     public bool IsPrinterDriver { get; init; }
+
+    public bool IsHealthy => IsSigned == true && (ErrorCode is null or 0);
+    public bool HasError => ErrorCode is > 0;
+    public bool IsUnsigned => IsSigned == false;
+    public bool HasNoInf => string.IsNullOrEmpty(InfName);
 }

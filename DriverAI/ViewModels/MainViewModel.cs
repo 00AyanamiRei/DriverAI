@@ -325,4 +325,15 @@ public partial class MainViewModel : ViewModelBase
         SelectedTabIndex = 6; // Індекс вкладки "AI-Діагностика"
         await AiDiagnostic.AskAboutDriverAsync(SelectedDriver);
     }
+
+    [RelayCommand]
+    private async Task AskAiAboutPackageAsync()
+    {
+        if (DriverStore.SelectedPackage is null)
+            return;
+
+        var pkg = DriverStore.SelectedPackage;
+        SelectedTabIndex = 6; // Перемикаємо на вкладку AI-Діагностики
+        await AiDiagnostic.AskAboutPackageAsync(pkg.PublishedName, pkg.OriginalName, pkg.RawVersion, pkg.DriverDate);
+    }
 }

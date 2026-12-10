@@ -5,6 +5,7 @@
         xmlns:services="using:DriverAI.Services"
         x:Class="DriverAI.Views.MainWindow"
         x:DataType="vm:MainViewModel"
+        Title="{Binding [AppTitle], Source={x:Static services:LocalizationService.Instance}}"
         Width="1200" Height="760"
         MinWidth="960" MinHeight="600"
         TransparencyLevelHint="Mica"
@@ -16,8 +17,7 @@
 		<StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="8"
 		            Margin="16,0,0,0" VerticalAlignment="Center"
 		            IsHitTestVisible="False">
-			<TextBlock Text="{Binding [AppTitle], Source={x:Static services:LocalizationService.Instance}}"
-			           FontWeight="SemiBold" FontSize="12" Opacity="0.85" />
+
 		</StackPanel>
 
 		<!-- Бокова навігація + контент -->
@@ -95,28 +95,87 @@
 							<!-- Основна область: список + деталі -->
 							<Grid Grid.Row="2" ColumnDefinitions="2*,*" ColumnSpacing="12">
 								<ListBox Grid.Column="0"
-								         ItemsSource="{Binding Drivers}"
-								         SelectedItem="{Binding SelectedDriver}">
+										 ItemsSource="{Binding Drivers}"
+										 SelectedItem="{Binding SelectedDriver}">
 									<ListBox.Styles>
 										<Style Selector="ListBoxItem">
 											<Setter Property="HorizontalContentAlignment" Value="Stretch" />
 										</Style>
 									</ListBox.Styles>
+
 									<ListBox.ItemTemplate>
 										<DataTemplate>
-											<Grid ColumnDefinitions="*,Auto" Margin="4">
+											<Grid ColumnDefinitions="*,Auto,Auto" Margin="4" ColumnSpacing="10">
+												<!-- Назва і виробник -->
 												<StackPanel Grid.Column="0">
-													<TextBlock Text="{Binding DeviceName}" FontWeight="SemiBold" />
+													<TextBlock Text="{Binding DeviceName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
 													<TextBlock Text="{Binding Manufacturer}" FontSize="12" Opacity="0.7" />
 												</StackPanel>
-												<TextBlock Grid.Column="1"
-												           Text="{Binding DriverVersion}"
-												           VerticalAlignment="Center"
-												           FontSize="12" Opacity="0.8" />
+
+												<!-- Бейджі статусу -->
+												<StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+													<Border IsVisible="{Binding IsHealthy}"
+															Background="#3322C55E"
+															BorderBrush="#8822C55E"
+															BorderThickness="1"
+															CornerRadius="10"
+															Padding="8,2">
+														<TextBlock Text="OK" FontSize="11" FontWeight="SemiBold" Foreground="#4ADE80" />
+													</Border>
+													
+
+													<!-- Помилка пристрою (тільки коли ErrorCode > 0) -->
+													<Border IsVisible="{Binding HasError}"
+															Background="#33FF4444"
+															BorderBrush="#88FF4444"
+															BorderThickness="1"
+															CornerRadius="10"
+															Padding="8,2">
+														<TextBlock Text="{Binding ErrorCode, StringFormat='Error {0}'}"
+																   FontSize="11" FontWeight="SemiBold" Foreground="#FF6B6B" />
+													</Border>
+													<!-- Непідписаний драйвер (тільки коли IsSigned == false) -->
+													<Border IsVisible="{Binding IsUnsigned}"
+															Background="#33FFA500"
+															BorderBrush="#88FFA500"
+															BorderThickness="1"
+															CornerRadius="10"
+															Padding="8,2">
+														<TextBlock Text="Unsigned" FontSize="11" FontWeight="SemiBold" Foreground="#FFB84D" />
+													</Border>
+
+													<!-- Відключений пристрій -->
+													<Border IsVisible="{Binding IsDisconnected}"
+															Background="#339CA3AF"
+															BorderBrush="#889CA3AF"
+															BorderThickness="1"
+															CornerRadius="10"
+															Padding="8,2">
+														<TextBlock Text="Disconnected" FontSize="11" FontWeight="SemiBold" Foreground="#D1D5DB" />
+													</Border>
+
+													<!-- Немає INF-файлу -->
+													<Border IsVisible="{Binding HasNoInf}"
+															Background="#229CA3AF"
+															BorderBrush="#669CA3AF"
+															BorderThickness="1"
+															CornerRadius="10"
+															Padding="8,2">
+														<TextBlock Text="No INF" FontSize="11" FontWeight="SemiBold" Foreground="#9CA3AF" />
+													</Border>
+												</StackPanel>
+
+												<!-- Версія -->
+												<TextBlock Grid.Column="2"
+														   Text="{Binding DriverVersion}"
+														   VerticalAlignment="Center"
+														   FontSize="12" Opacity="0.8" />
 											</Grid>
 										</DataTemplate>
 									</ListBox.ItemTemplate>
 								</ListBox>
+
+								<!-- Панель деталей залишається далі без змін -->
 
 								<!-- Панель деталей -->
 								<Border Grid.Column="1"
@@ -313,32 +372,78 @@
 					</TabItem>
 
 					<!-- Вкладка 5: DriverStore -->
-					<TabItem Header="{Binding [TabDriverStore], Source={x:Static services:LocalizationService.Instance}}" DataContext="{Binding DriverStore}" x:DataType="vm:DriverStoreViewModel">
-						<Grid RowDefinitions="Auto,*,Auto" RowSpacing="12">
+					<TabItem Header="{Binding [TabDriverStore], Source={x:Static services:LocalizationService.Instance}}"
+							 DataContext="{Binding DriverStore}" x:DataType="vm:DriverStoreViewModel">
+						<Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="10">
 							<StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="12">
 								<Button Classes="accent" Content="{Binding [ButtonScanDriverStore], Source={x:Static services:LocalizationService.Instance}}" Command="{Binding LoadPackagesCommand}" />
 								<Button Content="{Binding [ButtonRemoveSelected], Source={x:Static services:LocalizationService.Instance}}" Command="{Binding RemoveSelectedCommand}" />
+								<Button Classes="accent"
+										Content="{Binding [ButtonAskAi], Source={x:Static services:LocalizationService.Instance}}"
+										Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).AskAiAboutPackageCommand}"
+										IsEnabled="{Binding SelectedPackage, Converter={x:Static ObjectConverters.IsNotNull}}" />
 								<CheckBox Content="{Binding [FilterDuplicatesOnly], Source={x:Static services:LocalizationService.Instance}}"
-								          IsChecked="{Binding ShowDuplicatesOnly}"
-								          VerticalAlignment="Center" />
+										  IsChecked="{Binding ShowDuplicatesOnly}"
+										  VerticalAlignment="Center" />
 							</StackPanel>
 
-							<ListBox Grid.Row="1"
-							         ItemsSource="{Binding Packages}"
-							         SelectedItem="{Binding SelectedPackage}">
+							<!-- Короткий опис вкладки -->
+							<TextBlock Grid.Row="1"
+									   Text="Системне сховище пакетів драйверів Windows. Старі дублікати зазвичай можна безпечно видаляти для звільнення місця на диску."
+									   FontSize="12" Opacity="0.75" TextWrapping="Wrap" />
+
+							<ListBox Grid.Row="2"
+			 ItemsSource="{Binding Packages}"
+			 SelectedItem="{Binding SelectedPackage}">
+								<ListBox.Styles>
+									<Style Selector="ListBoxItem">
+										<Setter Property="HorizontalContentAlignment" Value="Stretch" />
+									</Style>
+								</ListBox.Styles>
+
 								<ListBox.ItemTemplate>
 									<DataTemplate>
-										<Grid ColumnDefinitions="*,2*,Auto,Auto" Margin="4" ColumnSpacing="12">
-											<TextBlock Grid.Column="0" Text="{Binding PublishedName}" FontWeight="SemiBold" />
-											<TextBlock Grid.Column="1" Text="{Binding OriginalName}" />
-											<TextBlock Grid.Column="2" Text="{Binding RawVersion}" Opacity="0.8" />
-											<TextBlock Grid.Column="3" Text="{Binding DriverDate, StringFormat='{}{0:yyyy-MM-dd}'}" Opacity="0.7" />
+										<Grid ColumnDefinitions="2*,*,Auto,Auto" Margin="4" ColumnSpacing="12">
+											<!-- Назва драйвера + виробник і категорія -->
+											<StackPanel Grid.Column="0">
+												<TextBlock Text="{Binding OriginalName}" FontWeight="SemiBold" />
+												<TextBlock FontSize="12" Opacity="0.7">
+													<Run Text="{Binding ProviderName}" />
+													<Run Text=" • " />
+													<Run Text="{Binding ClassName}" />
+												</TextBlock>
+											</StackPanel>
+
+											<!-- Системне ім'я + бейдж дубліката -->
+											<StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+												<TextBlock Text="{Binding PublishedName}" FontSize="12" Opacity="0.8" VerticalAlignment="Center" />
+												<Border IsVisible="{Binding IsOutdatedDuplicate}"
+														Background="#33FFA500"
+														BorderBrush="#88FFA500"
+														BorderThickness="1"
+														CornerRadius="10"
+														Padding="8,2">
+													<TextBlock Text="Duplicate" FontSize="11" FontWeight="SemiBold" Foreground="#FFB84D" />
+												</Border>
+											</StackPanel>
+
+											<!-- Версія -->
+											<TextBlock Grid.Column="2"
+													   Text="{Binding RawVersion}"
+													   VerticalAlignment="Center"
+													   FontSize="12" Opacity="0.85" />
+
+											<!-- Дата -->
+											<TextBlock Grid.Column="3"
+													   Text="{Binding DriverDate, StringFormat='{}{0:yyyy-MM-dd}'}"
+													   VerticalAlignment="Center"
+													   FontSize="12" Opacity="0.7" />
 										</Grid>
 									</DataTemplate>
 								</ListBox.ItemTemplate>
 							</ListBox>
 
-							<TextBlock Grid.Row="2" Text="{Binding StatusMessage}" FontSize="12" Opacity="0.85" />
+							<TextBlock Grid.Row="3" Text="{Binding StatusMessage}" FontSize="12" Opacity="0.85" />
 						</Grid>
 					</TabItem>
 
@@ -405,23 +510,51 @@
 							</WrapPanel>
 
 							<!-- Чат -->
-							<ListBox Grid.Row="1" ItemsSource="{Binding Messages}">
+							<ListBox Grid.Row="1" ItemsSource="{Binding Messages}" Background="Transparent" BorderThickness="0">
 								<ListBox.Styles>
 									<Style Selector="ListBoxItem">
 										<Setter Property="HorizontalContentAlignment" Value="Stretch" />
+										<Setter Property="Padding" Value="0,4" />
+										<Setter Property="Background" Value="Transparent" />
+									</Style>
+									<Style Selector="ListBoxItem:pointerover /template/ ContentPresenter">
+										<Setter Property="Background" Value="Transparent" />
+									</Style>
+									<Style Selector="ListBoxItem:selected /template/ ContentPresenter">
+										<Setter Property="Background" Value="Transparent" />
 									</Style>
 								</ListBox.Styles>
+
 								<ListBox.ItemTemplate>
 									<DataTemplate>
-										<Border Padding="12" Margin="0,4" CornerRadius="8"
-										        Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
-										        BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
-										        BorderThickness="1">
-											<StackPanel Spacing="4">
-												<TextBlock Text="{Binding Role}" FontWeight="SemiBold" FontSize="12" Opacity="0.7" />
-												<TextBlock Text="{Binding Content}" TextWrapping="Wrap" />
-											</StackPanel>
-										</Border>
+										<Grid>
+											<!-- Бульбашка користувача (праворуч) -->
+											<Border IsVisible="{Binding IsUser}"
+													HorizontalAlignment="Right"
+													MaxWidth="620"
+													Padding="14,10"
+													CornerRadius="12,12,2,12"
+													Background="{DynamicResource SystemAccentColor}">
+												<TextBlock Text="{Binding Content}"
+														   TextWrapping="Wrap"
+														   Foreground="White" />
+											</Border>
+
+											<!-- Бульбашка асистента (зліва) -->
+											<Border IsVisible="{Binding !IsUser}"
+													HorizontalAlignment="Left"
+													MaxWidth="680"
+													Padding="14,10"
+													CornerRadius="12,12,12,2"
+													Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+													BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+													BorderThickness="1">
+												<StackPanel Spacing="4">
+													<TextBlock Text="{Binding Role}" FontWeight="SemiBold" FontSize="11" Opacity="0.6" />
+													<TextBlock Text="{Binding Content}" TextWrapping="Wrap" />
+												</StackPanel>
+											</Border>
+										</Grid>
 									</DataTemplate>
 								</ListBox.ItemTemplate>
 							</ListBox>

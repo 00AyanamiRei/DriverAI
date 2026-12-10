@@ -12,6 +12,7 @@ namespace DriverAI.ViewModels;
 public sealed partial class AiChatMessageItem : ObservableObject
 {
     public string Role { get; }
+    public bool IsUser => string.Equals(Role, "User", StringComparison.OrdinalIgnoreCase);
 
     [ObservableProperty]
     private string _content;
@@ -125,6 +126,20 @@ public sealed partial class AiDiagnosticViewModel : ObservableObject
         var prompt = _promptBuilder.BuildDriverContextPrompt(driver);
         await RunInferenceAsync(
             displayUserText: $"Diagnose: {driver.DeviceName} ({driver.InfName ?? "No INF"})",
+            promptText: prompt);
+    }
+
+    public async Task AskAboutPackageAsync(string publishedName, string originalName, string? version, DateOnly? date)
+    {
+        ActiveDriver = null;
+        var prompt = $"Explain what this Windows DriverStore package is, which device or software uses it, and whether it is safe to remove if it is an old duplicate:\n" +
+                     $"- Published Name: {publishedName}\n" +
+                     $"- Original INF: {originalName}\n" +
+                     $"- Version: {version ?? "Unknown"}\n" +
+                     $"- Date: {date?.ToString("yyyy-MM-dd") ?? "Unknown"}";
+
+        await RunInferenceAsync(
+            displayUserText: $"Explain package: {originalName} ({publishedName})",
             promptText: prompt);
     }
 
